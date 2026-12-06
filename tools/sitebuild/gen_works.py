@@ -59,8 +59,10 @@ def main():
         sample = p.get("sample")
         if sample:
             sample = dict(sample)
-            sample["url"] = ("https://drive.google.com/uc?export=download&id="
-                             + sample["id"])
+            # a sample may be packaged with the site instead of parked on Drive
+            sample["url"] = (("site/" + sample["url"]) if sample.get("url")
+                             else "https://drive.google.com/uc?export=download&id="
+                                  + sample["id"])
         works[name] = {
             "output": p.get("output", ""),
             "desc": p.get("desc", ""),

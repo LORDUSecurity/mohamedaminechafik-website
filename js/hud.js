@@ -14,6 +14,10 @@
 'use strict';
 
 const I = window.ICONS || { brand: {}, glyph: {} };
+let LANG = 'en';
+try { LANG = localStorage.getItem('lordu.lang') === 'fr' ? 'fr' : 'en'; } catch (e) {}
+const IS_FR = LANG === 'fr';
+const T = (en, fr) => (IS_FR ? fr : en);
 
 function icon(name) {
   if (!name) return '';
@@ -22,7 +26,7 @@ function icon(name) {
     return d ? '<svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>' : '';
   }
   const g = I.glyph[name];
-  return g ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + g + '</svg>' : '';
+  return g ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + g + '</svg>' : '';
 }
 
 const $ = sel => document.querySelector(sel);
@@ -60,25 +64,31 @@ function buildChrome() {
      alike: leaving the room is never something the visitor has to hunt for.
      It carries its own word — a lone glyph in a corner is a thing to find, not
      a thing to read. */
-  el.door.innerHTML = '<a class="btn btn-exit" href="' + SITE + '" title="Exit to the portfolio" aria-label="Exit to the portfolio">' +
-    '<span class="face">' + icon('exit') + '<span>Exit</span></span></a>';
+  el.door.innerHTML = '<a class="btn btn-exit" href="' + SITE + '" title="' + T('Exit to the portfolio', 'Quitter vers le portfolio') + '" aria-label="' + T('Exit to the portfolio', 'Quitter vers le portfolio') + '">' +
+    '<span class="face">' + icon('exit') + '<span>' + T('Exit', 'Quitter') + '</span></span></a>';
 
   /* the channels are offered once, at the end of the walk */
   [
-    btn(SITE, 'Enter the portfolio', '<span class="arr">&nearr;</span>', '', true),
+    btn(SITE, T('Enter the portfolio', 'Entrer dans le portfolio'), '<span class="arr">&nearr;</span>', '', true),
     btn(CONTACT.github, '', icon('brand:github'), 'btn-ico'),
     btn(CONTACT.linkedin, '', icon('brand:linkedin'), 'btn-ico'),
     btn('mailto:' + CONTACT.email_esi, '', icon('mail'), 'btn-ico')
   ].forEach(b => el.ctaEnd.appendChild(b));
 
-  /* the marks come from the portfolio's shared set like every other button. The
-     download is the one control a visitor has to find on their own under a
-     painting, so it carries its name as well as its glyph — an anonymous arrow
-     reads as part of the frame, not as the thing that gives you a copy. One
-     glyph only: the download mark already points down, and a second arrow after
-     the words read as a control that had not finished being labelled. */
   const dl = $('#hueBtn .face');
-  if (dl) dl.innerHTML = icon('download') + '<span>Download artwork</span>';
+  if (dl) dl.innerHTML = icon('download') + '<span>' + T('Download artwork', 'Télécharger l’œuvre') + '</span>';
+  const more = $('#moreBtn .face');
+  if (more) more.innerHTML = T('Show details', 'Voir le dossier') + ' <span class="arr">&nearr;</span>';
+  const dh = $('#detail h3');
+  if (dh) dh.textContent = T('How it is built', 'Architecture & outils');
+  if (IS_FR) {
+    const tk = $('#title .k'); if (tk) tk.textContent = 'Bienvenue · Musée de peinture';
+    const ts = $('#title .s'); if (ts) ts.textContent = 'De la Renaissance aux Modernes';
+    const th = $('#title .hint'); if (th) th.textContent = 'Faites défiler pour entrer ↓';
+    const eh = $('#end h2'); if (eh) eh.textContent = 'Merci pour votre visite';
+    const ep = $('#end p'); if (ep) ep.textContent = 'Levez les yeux ou remontez pour ressortir';
+    const ea = $('#end .again'); if (ea) ea.textContent = 'Galerie Une · Musée de peinture';
+  }
   const close = $('#dClose .face');
   if (close) close.innerHTML = icon('close');
 }
@@ -86,6 +96,7 @@ function buildChrome() {
 /* ---------------------------------------------------------- exhibit card */
 
 let focus = null;
+let striking = false;
 
 function onFocus(e) {
   focus = e;
@@ -136,10 +147,25 @@ function buildHueMenu(w) {
   el.hue.innerHTML = '<div class="box">' + inner + '</div>';
 }
 
-el.hueBtn && el.hueBtn.addEventListener('click', () => {
-  const shown = el.hue.classList.toggle('on');
-  el.hueBtn.setAttribute('aria-expanded', shown ? 'true' : 'false');
-  if (shown) seatHue();
+/* One click, one file: the clean, unglitched painting exactly as it was
+   hung — no colour menu, no break cut into it. */
+el.hueBtn && el.hueBtn.addEventListener('click', async () => {
+  if (!focus || !focus.src || striking) return;
+  striking = true;
+  el.artdl.classList.add('busy');
+  try {
+    const res = await fetch(focus.src.split('?')[0], { cache: 'no-store' });
+    const blob = await res.blob();
+    const ext = (focus.src.split('?')[0].match(/\.(\w+)$/) || [])[1] || 'jpg';
+    const name = (focus.title || (focus.work && focus.work.name) || 'artwork')
+      .replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+    saveBlob(blob, name + '.' + ext);
+  } catch (err) {
+    console.error('could not fetch the artwork', err);
+  } finally {
+    striking = false;
+    el.artdl.classList.remove('busy');
+  }
 });
 
 /* the menu is the one part of the room that has to fit in what is left of the
@@ -265,8 +291,6 @@ function placeArtDl() {
   if (el.hue.classList.contains('on') && y !== seatedY) { seatedY = y; seatHue(); }
 }
 
-let striking = false;
-
 async function strike(hex) {
   if (striking || !focus || !window.MuseumApp || !window.MuseumApp.exportArtwork) return;
   striking = true;
@@ -311,8 +335,9 @@ function openDetail() {
   root.querySelector('.out').textContent = d.output;
   const credit = 'No. ' + String((window.MuseumApp ? window.MuseumApp.state.paintings.indexOf(focus) : 0) + 1).padStart(2, '0') +
     ' · ' + focus.title + ' · ' + focus.artist + ' · ' + focus.year;
+  const modNote = IS_FR ? (focus.modFr || focus.mod || '') : (focus.mod || '');
   root.querySelector('#dMeta').textContent =
-    [d.year, d.org, credit].filter(Boolean).join('  ·  ');
+    [d.year, d.org, credit, modNote].filter(Boolean).join('  ·  ');
   root.querySelector('h2').textContent = w.name;
   /* the plate carries the room's two sentences; the dossier carries the whole
      description, the same one the portfolio's detail page opens with */
@@ -322,12 +347,13 @@ function openDetail() {
     '<div class="stat"><div><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div></div>').join('');
 
   buildGallery(root, d, w.name);
-  buildActions(root, d);
+  buildActions(root, d, w.name);
   buildTickets(root, d);
 
   root.classList.add('on');
   document.documentElement.classList.add('locked');
   open = true;
+  if (window.MuseumApp && window.MuseumApp.syncLoop) window.MuseumApp.syncLoop();
   el.artdl.classList.remove('on');
   root.querySelector('#dClose').focus();
 }
@@ -408,32 +434,39 @@ function buildGallery(root, d, name) {
   }, { passive: true });
 }
 
-function buildActions(root, d) {
+function buildActions(root, d, name) {
   const links = d.links || {};
   const acts = [];
   if (d.sample) {
-    const label = /\.ipynb$/i.test(d.sample.name) ? 'Download notebook' : 'Download sample';
+    const label = /\.ipynb$/i.test(d.sample.name) ? T('Download notebook', 'Télécharger le notebook') : T('Download sample', 'Télécharger l’échantillon');
     acts.push('<a class="btn btn-accent" href="' + esc(d.sample.url) + '" target="_blank" rel="noopener"><span class="face">' +
       label + ' <span class="arr">&darr;</span></span></a>');
   }
   if (links.drive) acts.push('<a class="btn" href="' + esc(links.drive) + '" target="_blank" rel="noopener"><span class="face">' +
-    'Drive folder <span class="arr">&nearr;</span></span></a>');
+    T('Drive folder', 'Dossier Drive') + ' <span class="arr">&nearr;</span></span></a>');
   if (links.repo) acts.push('<a class="btn btn-ico" href="' + esc(links.repo) + '" target="_blank" rel="noopener" title="Repository" aria-label="Repository"><span class="face">' +
     icon('brand:github') + '</span></a>');
   if (links.zenodo) acts.push('<a class="btn btn-ico" href="' + esc(links.zenodo) + '" target="_blank" rel="noopener" title="Zenodo record" aria-label="Zenodo record">' +
     '<span class="face"><img src="site/assets/logos/zenodo-ze.png" alt=""></span></a>');
   if (links.site) acts.push('<a class="btn" href="' + esc(links.site) + '" target="_blank" rel="noopener"><span class="face">' +
-    'Live site <span class="arr">&nearr;</span></span></a>');
+    T('Live site', 'Site en ligne') + ' <span class="arr">&nearr;</span></span></a>');
   if (links.rg) acts.push('<a class="btn btn-ico" href="' + esc(links.rg) + '" target="_blank" rel="noopener" title="ResearchGate publication" aria-label="ResearchGate publication"><span class="face">' +
     icon('brand:researchgate') + '</span></a>');
+  if (!acts.length) {
+    const body = "Hello,\n\nI'm looking at " + (name || 'your work') + " in the museum. The page has no packaged sample — could you send the full build or the evidence pack?\n\nThank you.";
+    acts.push('<a class="btn btn-accent" href="mailto:' + CONTACT.email_esi + '?subject=' +
+      encodeURIComponent((name || 'Portfolio') + ' — request for the full build') + '&body=' +
+      encodeURIComponent(body) + '"><span class="face">' +
+      T('Ask for a build', 'Demander un build') + ' <span class="arr">&#9993;</span></span></a>');
+  }
   root.querySelector('.dacts').innerHTML = acts.join('');
 
   /* what the page actually hands over, in the portfolio's own file line */
   root.querySelector('.dfile').textContent = d.sample
     ? d.sample.name + ' · ' + fmtSize(d.sample.bytes)
-    : links.drive ? 'No packaged sample — the Drive folder holds the runs and the evidence.'
-    : links.repo ? 'No packaged sample — the repository holds the code and the checks.'
-    : 'No packaged sample — ask and I will send the build.';
+    : links.drive ? T('No packaged sample — the Drive folder holds the runs and the evidence.', 'Pas d’archive empaquetée — le dossier Drive contient les exécutions et preuves.')
+    : links.repo ? T('No packaged sample — the repository holds the code and the checks.', 'Pas d’archive empaquetée — le dépôt contient le code et les vérifications.')
+    : T('No packaged sample — ask and I will send the build.', 'Pas d’archive empaquetée — demandez et j’enverrai le build.');
 }
 
 /* ------------------------------------------------------- technique tickets */
@@ -447,8 +480,8 @@ function buildTickets(root, d) {
     icon(t.icon) + '<span>' + esc(t.name) + '</span></span></button>').join('');
   const hint = root.querySelector('.dhint');
   if (hint) hint.textContent = TOUCH
-    ? 'Tap a ticket to read how it was used here'
-    : 'Hover a ticket to read how it was used here';
+    ? T('Tap a ticket to read how it was used here', 'Touchez un badge pour voir son usage ici')
+    : T('Hover a ticket to read how it was used here', 'Survolez un badge pour voir son usage ici');
   hideTip();
 }
 
@@ -521,6 +554,7 @@ function closeDetail() {
   el.detail.classList.remove('on');
   document.documentElement.classList.remove('locked');
   open = false;
+  if (window.MuseumApp && window.MuseumApp.syncLoop) window.MuseumApp.syncLoop();
   measure();
 }
 

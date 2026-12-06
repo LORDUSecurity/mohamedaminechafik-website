@@ -13,3 +13,7 @@ tools/sitebuild/*
 .DS_Store
 /*.png
 /380
+
+# working scratch and backups, never shipped
+lab/
+museum-backup/

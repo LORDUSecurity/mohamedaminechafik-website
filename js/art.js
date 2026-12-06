@@ -690,12 +690,11 @@ function buildImpastoHeight(sourceCanvas, weaveScale) {
       const i = (y * W + x) * 4;
       const r = src.data[i], gg = src.data[i + 1], b = src.data[i + 2];
       const lum = (0.299 * r + 0.587 * gg + 0.114 * b) / 255;
-      /* brighter paint sits higher (impasto); dark glazes recede */
-      const relief = lum * 0.62;
-      const warp = (x % step < thread) ? -0.05 : 0;
-      const weft = (y % step < thread) ? -0.05 : 0;
-      const grain = ((x * 3 + y * 5) % (step * 1.6)) / (step * 1.6) * 0.04;
-      const v = Math.max(0, Math.min(1, 0.30 + relief + warp + weft + grain));
+      /* brighter paint sits higher (impasto); band-limited smooth weave so
+         Sobel normals never beat against screen pixels at walking distance */
+      const relief = lum * 0.44;
+      const weave = Math.sin(x * (6.2832 / step)) * Math.sin(y * (6.2832 / step)) * 0.012;
+      const v = Math.max(0, Math.min(1, 0.34 + relief + weave));
       const o = i;
       dst.data[o] = v * 255; dst.data[o + 1] = v * 255; dst.data[o + 2] = v * 255; dst.data[o + 3] = 255;
     }

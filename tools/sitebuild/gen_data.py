@@ -88,13 +88,13 @@ ICON = {
     "feature-selection": "funnel", "unsupervised-methods": "clusters",
     "gpu-computing": "chip", "model-evaluation-benchmarking": "chart",
     "ai-engineering": "spark",
-    "text-language-detection": "textscan", "full-text-search": "search",
+    "text-language-detection": "aidetect", "full-text-search": "search",
     "grounded-retrieval-rag": "graph", "document-extraction": "extract",
     "vulnerability-reproduction": "replay", "cross-site-scripting-testing": "xss",
     "sql-injection-testing-prevention": "sqli",
     "automated-crawling-attack-surface-mapping": "crawl",
     "safe-testing-guardrails": "guard", "security-headers-request-filtering": "headers",
-    "network-detection-datasets": "packets", "threat-modelled-delivery": "threat",
+    "network-detection-datasets": "ids", "threat-modelled-delivery": "threat",
     "network-access-control": "nac", "aaa-radius-tacacs": "radius",
     "identity-platform-architecture": "identity", "network-simulation": "topology",
     "device-cli-parsing-topology-reconstruction": "cli",
@@ -149,7 +149,7 @@ RENAME = {
 # Several workbook rows were one employer concept split across methods; they
 # become a single tag whose per-project note keeps the specifics.
 MERGES = [
- dict(id="machine-learning", name="Machine learning", cat="ai", grp="ml", icon="trees",
+ dict(id="machine-learning", name="Machine learning", cat="ai", grp="ml", icon="ml",
       defn="Fitting and comparing models on tabular data — boosted trees, clustering, feature selection, class weights.",
       parts=["gradient-boosted-models", "unsupervised-methods", "feature-selection", "class-imbalance-handling", "gpu-computing"],
       uses={
@@ -164,7 +164,7 @@ MERGES = [
         "cse": ("Calibrated scores around stage A with the chosen cut-off shipped as a file; stage outputs judged per class, not by accuracy.", "stageA_threshold.pkl, evaluation scripts"),
         "cloud": ("Linear, polynomial and random forest scored on the same 80/20 split with R², RMSE and MAE.", "bench.md, model_run.json"),
       }),
- dict(id="penetration-testing", name="Penetration testing", cat="security", grp="offensive", icon="replay",
+ dict(id="penetration-testing", name="Penetration testing", cat="security", grp="offensive", icon="pentest",
       defn="Enumerating the attack surface, then proving each flaw with a replay instead of a guess.",
       parts=["vulnerability-reproduction", "automated-crawling-attack-surface-mapping"],
       uses={
@@ -179,7 +179,7 @@ MERGES = [
         "raxag": ("A bilingual usage guide shipped with the exe.", "resume: bilingual guide"),
         "cloud": ("The five session write-ups and the SPSS appendix that go with the notebook.", "SPSS/*.spv, EVIDENCE.md"),
       }),
- dict(id="vulnerability-testing", name="Vulnerability testing", cat="security", grp="offensive", icon="evidence",
+ dict(id="vulnerability-testing", name="Vulnerability testing", cat="security", grp="offensive", icon="vulnscan",
       defn="Fire the payload, prove it lands, then prove the patch holds — XSS and SQLi from both sides.",
       parts=["cross-site-scripting-testing", "sql-injection-testing-prevention"],
       uses={
@@ -215,7 +215,7 @@ MERGES = [
         "crypto": ("multer diskStorage, up to five product images per listing.", "backend/routes/seller.js upload.array('images', 5)"),
         "fixproof": ("Pydantic models so a verdict cannot arrive as a loose dict.", "models: GuardResult, TestCase, AttackSurface"),
       }),
- dict(id="build-release-git", name="Build, deps & Git", cat="cloud", grp="delivery", icon="deps",
+ dict(id="build-release-git", name="Build, deps & Git", cat="cloud", grp="delivery", icon="git",
       defn="Reproducible delivery: pinned dependencies, packaged artefacts and a publishable history.",
       parts=["build-packaging", "dependency-management", "version-control-publication"],
       uses={
@@ -227,7 +227,7 @@ MERGES = [
         "fixproof": ("pyproject pinning typer, rich, requests, bs4, lxml, playwright, pydantic, pytest.", "pyproject.toml"),
         "esi": ("Public repo kept to one clean commit with the course PDFs left untracked.", "github.com/LORDUSecurity/esi-wiki"),
       }),
- dict(id="docker-reproducible", name="Docker & reproducible runs", cat="cloud", grp="environments", icon="clusters",
+ dict(id="docker-reproducible", name="Docker & reproducible runs", cat="cloud", grp="environments", icon="docker",
       defn="One command starts the stack; results re-run from pinned seeds and named library versions.",
       parts=["docker-compose", "local-environment-control"],
       uses={
@@ -245,7 +245,7 @@ MERGES = [
         "kids": ("Only the stock ExampleTest files exist — no real coverage behind the app.", "caveat: tests/Feature/ExampleTest.php assertStatus(200)"),
         "crypto": ("No automated tests; screenshots are the evidence.", "caveat: contracts/test/ holds only .gitkeep"),
       }),
- dict(id="rag-retrieval", name="RAG & document retrieval", cat="ai", grp="nlp", icon="graph",
+ dict(id="rag-retrieval", name="RAG & document retrieval", cat="ai", grp="nlp", icon="rag",
       defn="Answers out of your own documents: extraction, an indexed search, retrieval that cites.",
       parts=["grounded-retrieval-rag", "full-text-search", "document-extraction"],
       uses={
@@ -323,7 +323,7 @@ FRAMEWORKS = [
       uses={
         "gameverse": ("Vanilla servlets and JSP/JSTL as the MVC and view layer on embedded Tomcat.", "Main.java (new Tomcat() + addWebapp), src/main/webapp"),
       }),
- dict(id="n8n", name="n8n", cat="cloud", grp="delivery", icon="scaffold",
+ dict(id="n8n", name="n8n", cat="cloud", grp="delivery", icon="n8n",
       defn="Node-based workflow automation: HTTP triggers, function nodes and file watchers wired into a scheduled pipeline.",
       uses={
         "raxag": ("The config-parser pipeline: n8n watches a folder of `show running-config` dumps, fans out to the nine Python services and writes the workbook back.", "n8n/, docker-compose.yml (n8n-config-parser-pipeline)"),
@@ -350,23 +350,23 @@ FRAMEWORKS = [
         "cse": ("CIC-IDS2018 AWS export — 6,320,003 flow records pulled from the S3 bucket the dataset ships in.", "CSE-CIC-IDS2018-on-AWS/Datasets/"),
         "cloud": ("294,183 EC2 spot-price rows across instance families, cleaned to 294,086.", "Datasets/ec2_raw.csv"),
       }),
- dict(id="langchain", name="LangChain", cat="ai", grp="ml", icon="graph",
+ dict(id="langchain", name="LangChain", cat="ai", grp="ml", icon="langchain",
       defn="ReAct agent loop over typed tools; the LLM stage stays optional so the pipeline runs offline.",
       uses={
         "pentest": ("Four `@tool` wrappers (recon, scan, exploit, report) behind a ReAct planner; disabled in the shipped build so runs reproduce offline.", "agent.py, tools/"),
       }),
- dict(id="jupyter", name="Jupyter", cat="ai", grp="ml", icon="textscan",
+ dict(id="jupyter", name="Jupyter", cat="ai", grp="ml", icon="jupyter",
       defn="Notebook-driven analysis: code, output and prose in one artefact, re-runnable from stored data.",
       uses={
         "cse": ("The whole three-stage cascade runs as a notebook, re-executed from the stored 5.0 GB of CSVs.", "Cloud_Oriented_Intrusion_Detection_Modeling.ipynb"),
         "cloud": ("Five-session regression study as one notebook, ladder re-measured from `ec2_final_clean.csv`.", "G12_regression_seance_1_2_3_4_5final.ipynb"),
       }),
- dict(id="spss", name="SPSS", cat="ai", grp="ml", icon="graph",
+ dict(id="spss", name="SPSS", cat="ai", grp="ml", icon="spss",
       defn="Statistical workbench for the cross-check: distributions, correlations and regression runs kept as reviewable output documents.",
       uses={
         "cloud": ("Sessions 1–3 cross-checked outside the notebook: 7 `.spv` output documents — histograms, boxplots, simple and multiple regression — plus the S1–S3 write-up.", "SPSS/S1 S2 S3/*.spv, spss rapports_s1-2-3.pdf"),
       }),
- dict(id="wireshark", name="Wireshark / pcap", cat="network", grp="ops", icon="packets",
+ dict(id="wireshark", name="Wireshark / pcap", cat="network", grp="ops", icon="wireshark",
       defn="Read a capture: filter, follow the stream, count what actually crossed the wire.",
       uses={
         "ise": ("RADIUS and 802.1X handshakes traced packet-by-packet across the wired, wireless and VPN flows.", "network.pkt, shot_eve_topology_basic.png"),
@@ -398,7 +398,7 @@ P = {
   hero="02-ranking.png",
   links={"site": "https://ai-text-ranking-630tcvp9y1c.qoder.website",
          "repo": "https://github.com/LORDUSecurity/litmus-ai-text-detector"},
-  sample=dict(id="1gBA6zsvmzqTs4Pvi_zoqSU6Kh1x2BZAU", name="litmus-AI-Text-Detector.exe", bytes=43657322, kind="exe")),
+  sample=None),
 
  "esi": dict(
   name="ESI Wiki", kind="Project", output="Web app + exe", year="2026", major=True, accent="#4f8dff",
@@ -454,7 +454,7 @@ P = {
           "06_cart.png", "07_checkout.png", "08_order_history.png", "09_wallet.png",
           "10_seller_dashboard.png", "11_admin_dashboard.png", "02_login.png", "03_register.png"],
   hero="04_catalog_via_ui_login.png",
-  links={}, sample=dict(id="1TXa99Jf987pNMZSZkyWF25VXJSc1BuIs", name="cryptomarket.exe", bytes=51360246, kind="exe")),
+  links={"repo": "https://github.com/LORDUSecurity/cryptomarket"}, sample=None),
 
  "fixproof": dict(
   name="FixProof", kind="Project", output="CLI tool", year="2026", major=True, accent="#f2ede0",
@@ -514,12 +514,13 @@ P = {
        "side, and a comparison of seven NAC products. A reference document for the lab "
        "rather than a product summary.",
   stats=[["19 pages", "lab-ready reference"], ["3", "login flows traced"], ["7", "NAC tools compared"],
-         ["4", "deployment models"], ["3", "ISE personas"], ["758 KB", "guide PDF"]],
+         ["4", "deployment models"], ["3", "ISE personas"], ["776 KB", "guide PDF"]],
   images=["shot_ddm_p01_title.png", "shot_ddm_p03_wired_flow.png",
           "shot_ddm_p10_hybrid.png", "shot_ddm_p18_alternatives.png",
           "shot_eve_login.png", "shot_eve_topology_basic.png"],
   hero="shot_ddm_p03_wired_flow.png",
-  links={}, sample=dict(id="1lz2-yEIxOh4Dn8erV9ijZRBfcraMNlfJ", name="ise-ddm-guide.pdf", bytes=776183, kind="pdf")),
+  links={}, sample=dict(url="assets/files/ise-ddm-guide.pdf", name="ise-ddm-guide.pdf",
+                        bytes=776183, kind="pdf")),
 
  "raxag": dict(
   name="raxag", kind="Internship", output="Windows app", org="Raisecom", year="2025", major=True, accent="#ff453a",
@@ -556,8 +557,7 @@ P = {
   images=["01-notebook-top.png", "02-log-distributions.png", "03-correlation-matrix.png",
           "04-simple-regressions.png", "05-random-forest.png", "06-final-comparison.png"],
   hero="06-final-comparison.png",
-  links={"drive": "https://drive.google.com/drive/folders/1fQITA9mhpnVk4iVDQLxJmrMfuIYk_duq"},
-  sample=None),
+  links={}, sample=None),
 
  "pentest": dict(
   name="Pentest Agent", kind="Tool", output="Windows app", year="2026", major=False, accent="#ff3d81",
@@ -571,7 +571,7 @@ P = {
   stats=[["1 exe", "34.1 MB packaged"], ["5", "findings surfaced"], ["82/100", "risk score"],
          ["3", "PDF, HTML, JSON"], ["4", "@tool wrappers"], ["offline", "no LLM required"]],
   images=["report-page-1.png", "report-page-2.png", "shot_report.png"], hero="report-page-1.png",
-  links={}, sample=dict(id="1au4_dQlO_h9nVTgPRHTq13rd5W4v4gml", name="pentest-agent.exe", bytes=35782356, kind="exe")),
+  links={"repo": "https://github.com/LORDUSecurity/pentest-agent"}, sample=None),
 }
 
 # ------------------------------------------------------------ extra uses ----
@@ -741,6 +741,14 @@ fw_i = {f["id"]: i for i, f in enumerate(FRAMEWORKS)}
 skills.sort(key=lambda s: (pkg_i[s["cat"]], grp_i[(s["cat"], s["grp"])],
                            fw_i.get(s["id"], len(FRAMEWORKS))))
 
+# The home shelf keeps the skills a portfolio of works carries rather than one:
+# two independent proofs is the measure, and it is the evidence itself, so the
+# split cannot drift from what the works show. Everything else, plus all the
+# coursework, reads on the skills page.
+CORE_MIN = 2
+for s in skills:
+    s["core"] = len(s["uses"]) >= CORE_MIN
+
 pkgs = []
 for p in PACKAGES:
     pkgs.append(dict(id=p["id"], name=p["name"], hue=p["hue"],
@@ -781,6 +789,10 @@ CONTACT = dict(
     linkedin="https://www.linkedin.com/in/mohamed-amine-chafik-8b747532b",
     instagram="https://www.instagram.com/amine.thelord/",
     facebook="https://www.facebook.com/amine.thelord.3",
+    # the address this portfolio is actually served from, so the page can name
+    # its own home rather than the work.gd subdomain it was first built on
+    site="chafik.is-a.dev",
+    site_url="https://chafik.is-a.dev/",
 )
 
 # ------------------------------------------------------------- coursework --
