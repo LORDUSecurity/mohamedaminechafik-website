@@ -896,17 +896,20 @@ addEventListener('fieldmode', () => {
 function paintFieldTag() {
   const tag = document.getElementById('fieldTag');
   if (!tag || !window.FIELD) return;
+  let text;
   if (isDay() && window.MASH_DAY) {
     const m = MASH_DAY.get(FIELD.params.pattern, FIELD.params.cell);
     const ink = FIELD.params.ink;
     const inkName = ink[0].toUpperCase() + ink.slice(1);
     const dg = window.DAY_GLAZE;
     const texObj = dg && dg.options.texes.find(o => o.v === dg.state.tex);
-    tag.textContent = m.name + ' · ' + inkName + (texObj ? ' · ' + texObj.name : '');
-    return;
+    text = m.name + ' · ' + inkName + (texObj ? ' · ' + texObj.name : '');
+  } else {
+    const p = FIELD.pattern;
+    text = p.name + ' · 0x' + FIELD.seed.toString(16).toUpperCase().padStart(4, '0');
   }
-  const p = FIELD.pattern;
-  tag.textContent = p.name + ' · 0x' + FIELD.seed.toString(16).toUpperCase().padStart(4, '0');
+  tag.textContent = text;
+  tag.title = text;
 }
 
 /* ── the field deck ───────────────────────────────────────────────────────
