@@ -64,7 +64,7 @@ window.WORKS = {
    },
    {
     "name": "Build, deps & Git",
-    "icon": "deps",
+    "icon": "git",
     "hue": 242,
     "cat": "Cloud & DevOps · Delivery",
     "note": "pyproject pinning typer, rich, requests, bs4, lxml, playwright, pydantic, pytest.",
@@ -72,7 +72,7 @@ window.WORKS = {
    },
    {
     "name": "Penetration testing",
-    "icon": "replay",
+    "icon": "pentest",
     "hue": 2,
     "cat": "Security · Offensive testing",
     "note": "The crawl builds the attack-surface map first; the same payload is replayed pre- and post-patch to show the delta.",
@@ -80,7 +80,7 @@ window.WORKS = {
    },
    {
     "name": "Vulnerability testing",
-    "icon": "evidence",
+    "icon": "vulnscan",
     "hue": 2,
     "cat": "Security · Offensive testing",
     "note": "Injection and XSS checks replayed before and after the patch; the XSS verdict is three-state — reflected, unescaped, then confirmed by an alert dialog in headless Chromium.",
@@ -171,7 +171,7 @@ window.WORKS = {
    },
    {
     "name": "Jupyter",
-    "icon": "textscan",
+    "icon": "jupyter",
     "hue": 285,
     "cat": "AI & Data · Machine learning",
     "note": "The whole three-stage cascade runs as a notebook, re-executed from the stored 5.0 GB of CSVs.",
@@ -179,7 +179,7 @@ window.WORKS = {
    },
    {
     "name": "Machine learning",
-    "icon": "trees",
+    "icon": "ml",
     "hue": 285,
     "cat": "AI & Data · Machine learning",
     "note": "XGBoost for both stages, variance and mutual-information feature selection, DBSCAN / KMeans / GMM compared on silhouette, ARI and NMI, class weights instead of SMOTE; RAPIDS GPU variants (cuml, cupy) re-run the stages.",
@@ -219,7 +219,7 @@ window.WORKS = {
    },
    {
     "name": "Intrusion detection",
-    "icon": "packets",
+    "icon": "ids",
     "hue": 152,
     "cat": "Networks · Detection",
     "note": "CSE-CIC-IDS2018 netflow labels as the ground truth for the cascade.",
@@ -245,13 +245,7 @@ window.WORKS = {
    "site": "https://ai-text-ranking-630tcvp9y1c.qoder.website",
    "repo": "https://github.com/LORDUSecurity/litmus-ai-text-detector"
   },
-  "sample": {
-   "id": "1gBA6zsvmzqTs4Pvi_zoqSU6Kh1x2BZAU",
-   "name": "litmus-AI-Text-Detector.exe",
-   "bytes": 43657322,
-   "kind": "exe",
-   "url": "https://drive.google.com/uc?export=download&id=1gBA6zsvmzqTs4Pvi_zoqSU6Kh1x2BZAU"
-  },
+  "sample": null,
   "media": {
    "hero": "../assets/img/litmus/02-ranking.webp",
    "images": [
@@ -340,7 +334,7 @@ window.WORKS = {
    },
    {
     "name": "AI-text detection",
-    "icon": "textscan",
+    "icon": "aidetect",
     "hue": 285,
     "cat": "AI & Data · NLP & search",
     "note": "AI-written text scoring with phrase-level evidence.",
@@ -348,7 +342,7 @@ window.WORKS = {
    },
    {
     "name": "RAG & document retrieval",
-    "icon": "graph",
+    "icon": "rag",
     "hue": 285,
     "cat": "AI & Data · NLP & search",
     "note": "PDF, txt, md and docx ingestion for the detector.",
@@ -356,7 +350,7 @@ window.WORKS = {
    },
    {
     "name": "n8n",
-    "icon": "scaffold",
+    "icon": "n8n",
     "hue": 242,
     "cat": "Cloud & DevOps · Delivery",
     "note": "The detector also ships as three committed workflows — AI-only (14 nodes), full pipeline (25) and human-review queue (7) — with the parsing in the workflow's own code nodes and every credentials map left empty.",
@@ -521,7 +515,7 @@ window.WORKS = {
    },
    {
     "name": "RAG & document retrieval",
-    "icon": "graph",
+    "icon": "rag",
     "hue": 285,
     "cat": "AI & Data · NLP & search",
     "note": "PDF text with empty-password decrypt and docx/pptx by unzipping their XML, into a SQLite FTS5 index ranked by bm25 and accent-folded — behind a four-tier assistant: local answer, index, provider, keyless.",
@@ -529,7 +523,7 @@ window.WORKS = {
    },
    {
     "name": "Build, deps & Git",
-    "icon": "deps",
+    "icon": "git",
     "hue": 242,
     "cat": "Cloud & DevOps · Delivery",
     "note": "Public repo kept to one clean commit with the course PDFs left untracked.",
@@ -577,11 +571,10 @@ window.WORKS = {
   "org": "Data Digital Maroc",
   "links": {},
   "sample": {
-   "id": "1lz2-yEIxOh4Dn8erV9ijZRBfcraMNlfJ",
+   "url": "../assets/files/ise-ddm-guide.pdf",
    "name": "ise-ddm-guide.pdf",
    "bytes": 776183,
-   "kind": "pdf",
-   "url": "https://drive.google.com/uc?export=download&id=1lz2-yEIxOh4Dn8erV9ijZRBfcraMNlfJ"
+   "kind": "pdf"
   },
   "media": {
    "hero": "../assets/img/ise/shot_ddm_p03_wired_flow.webp",
@@ -617,7 +610,7 @@ window.WORKS = {
     "ISE personas"
    ],
    [
-    "758 KB",
+    "776 KB",
     "guide PDF"
    ]
   ],
@@ -640,7 +633,7 @@ window.WORKS = {
    },
    {
     "name": "Wireshark / pcap",
-    "icon": "packets",
+    "icon": "wireshark",
     "hue": 152,
     "cat": "Networks · Operations",
     "note": "RADIUS and 802.1X handshakes traced packet-by-packet across the wired, wireless and VPN flows.",
@@ -753,7 +746,7 @@ window.WORKS = {
    },
    {
     "name": "Build, deps & Git",
-    "icon": "deps",
+    "icon": "git",
     "hue": 242,
     "cat": "Cloud & DevOps · Delivery",
     "note": "Maven shade for a portable jar plus a war for a real Tomcat, coordinates pinned to embedded Tomcat 9.0.104; public GitHub Classroom history.",
@@ -761,7 +754,7 @@ window.WORKS = {
    },
    {
     "name": "Docker & reproducible runs",
-    "icon": "clusters",
+    "icon": "docker",
     "hue": 242,
     "cat": "Cloud & DevOps · Environments",
     "note": "The app boots its own servlet container on 8080 under /gameverseacademy.",
@@ -769,7 +762,7 @@ window.WORKS = {
    },
    {
     "name": "Vulnerability testing",
-    "icon": "evidence",
+    "icon": "vulnscan",
     "hue": 2,
     "cat": "Security · Offensive testing",
     "note": "The defensive side: a global filter over every response closes XSS, and prepared statements only — no createStatement anywhere in the repositories.",
@@ -868,7 +861,7 @@ window.WORKS = {
    },
    {
     "name": "n8n",
-    "icon": "scaffold",
+    "icon": "n8n",
     "hue": 242,
     "cat": "Cloud & DevOps · Delivery",
     "note": "The config-parser pipeline: n8n watches a folder of `show running-config` dumps, fans out to the nine Python services and writes the workbook back.",
@@ -884,7 +877,7 @@ window.WORKS = {
    },
    {
     "name": "Build, deps & Git",
-    "icon": "deps",
+    "icon": "git",
     "hue": 242,
     "cat": "Cloud & DevOps · Delivery",
     "note": "The whole toolset compiled into one Windows exe.",
@@ -892,7 +885,7 @@ window.WORKS = {
    },
    {
     "name": "Docker & reproducible runs",
-    "icon": "clusters",
+    "icon": "docker",
     "hue": 242,
     "cat": "Cloud & DevOps · Environments",
     "note": "docker compose up starts the n8n controller alongside the parser services — the whole pipeline in one command.",

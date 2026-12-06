@@ -6,6 +6,19 @@
 <title>Mohamed Amine Chafik — LORDUSecurity · Portfolio</title>
 <meta name="description" content="Eleven projects and internships, filterable by hiring package — fullstack, AI, cloud, security, networks — and by the skills each one actually uses.">
 <meta name="color-scheme" content="dark">
+<script>
+/* The key is set before the first paint. A ceiling laid in one key and
+   recoloured into the visitor's own a frame later is a flash, not a theme, and
+   the rocks are painted once at lay time — so the choice has to be known before
+   field.js asks for it. */
+try {
+  document.documentElement.classList.add('js');
+  if (localStorage.getItem('lordu.day') === '1') {
+    document.documentElement.classList.add('day');
+    document.querySelector('meta[name=color-scheme]').content = 'light';
+  }
+} catch (e) { /* private mode gets the night ceiling */ }
+</script>
 <link rel="icon" type="image/svg+xml" href="assets/logos/favicon.svg">
 <link rel="apple-touch-icon" href="assets/logos/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -19,11 +32,18 @@
 <meta name="twitter:image" content="https://chafik.is-a.dev/assets/logos/favicon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/reemkufi-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/amiri-400.woff2" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=19">
+<link rel="stylesheet" href="assets/css/site.css?v=119">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
+  <canvas class="bg-zell" id="fxZell"></canvas>
+  <div class="bg-mash"></div>
+  <canvas class="bg-halo" id="fxHalo"></canvas>
+  <canvas class="bg-bloom" id="fxGlow"></canvas>
+  <canvas class="bg-field" id="fx"></canvas>
   <div class="bg-grid"></div>
   <div class="bg-glow"></div>
   <div class="bg-cursor" id="bgCursor"></div>
@@ -34,7 +54,7 @@
 
 <header class="top" id="top">
   <a class="brand" href="#/" aria-label="LORDUSecurity home">
-    <img class="brand-mark" src="assets/logos/lordu.svg" alt="">
+    <img class="brand-mark" alt=""><script>document.currentScript.previousElementSibling.src=document.documentElement.classList.contains('day')?'assets/logos/lordu-day.svg':'assets/logos/lordu.svg';</script>
     <span class="brand-word"><b>Lordu</b><i><b>S</b>ecurity</i></span>
   </a>
   <!-- one set of links, two shapes: the wrapper is display:contents on a desktop
@@ -43,13 +63,36 @@
     <nav class="top-nav" aria-label="Primary">
       <a href="#/" class="nav-link" data-nav="works">Works</a>
       <a href="#/certs" class="nav-link" data-nav="certs"><span class="nav-full">Certifications</span><span class="nav-abbr">Certs</span></a>
-      <a href="#/shelf" class="nav-link" data-nav="skills">Skills</a>
+      <a href="#/skills" class="nav-link" data-nav="skills">Skills</a>
       <a href="#/about" class="nav-link" data-nav="about">About</a>
       <a href="#/contact" class="nav-link" data-nav="contact">Contact</a>
     </nav>
     <div class="top-cta">
-      <a class="btn btn-museum" href="museum/index.html" title="Walk the 3D gallery">
-        <span class="face">Museum <span class="arr" aria-hidden="true">↗</span></span>
+      <button class="lang-switch" id="langBtn" type="button" role="switch" aria-checked="false"
+              title="Switch language (English / Français)" aria-label="Switch language">
+        <span class="ls-track" aria-hidden="true">
+          <span class="ls-thumb"></span>
+          <span class="ls-opt ls-en">EN</span>
+          <span class="ls-opt ls-fr">FR</span>
+        </span>
+      </button>
+      <button class="theme-switch" id="keyBtn" type="button" role="switch" aria-checked="false" aria-pressed="false"
+              title="Daylight ceiling" aria-label="Switch the ceiling between night and day">
+        <span class="ts-track" aria-hidden="true">
+          <span class="ts-bg ts-night"><i></i><i></i><i></i></span>
+          <span class="ts-bg ts-day"><i></i></span>
+          <span class="ts-thumb">
+            <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.6 15.4A8.8 8.8 0 0 1 8.6 3.4a8.9 8.9 0 1 0 12 12z"/>
+            </svg>
+            <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 7.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2zM11.15 1.6h1.7v3.8h-1.7zM11.15 18.6h1.7v3.8h-1.7zM1.6 11.15h3.8v1.7H1.6zM18.6 11.15h3.8v1.7h-3.8zM16.07 6.73 18.75 4.05l1.2 1.2-2.68 2.68zM7.93 6.73 5.25 4.05l-1.2 1.2 2.68 2.68zM16.07 17.27 18.75 19.95l1.2-1.2-2.68-2.68zM7.93 17.27 5.25 19.95l-1.2-1.2 2.68-2.68z"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+      <a class="btn btn-museum" id="museumCta" href="museum/index.html" title="Walk the 3D gallery">
+        <span class="face"><span class="m-lbl">Museum</span> <span class="arr" aria-hidden="true">↗</span></span>
       </a>
     </div>
   </div>
@@ -62,6 +105,23 @@
 </header>
 
 <main id="app" tabindex="-1"></main>
+
+<!-- the side show: a work opened beside the rack, filled by app.js -->
+<aside class="show" id="show" role="dialog" aria-modal="true" aria-labelledby="showTitle" hidden>
+  <div class="show-scrim" data-show-close></div>
+  <section class="show-panel">
+    <header class="show-bar">
+      <span class="show-kick" id="showKick"></span>
+      <div class="show-nav">
+        <button type="button" class="tb-btn tb-ico" data-showpin aria-label="Pin to shortlist">◆</button>
+        <button type="button" class="tb-btn tb-ico" data-show="-1" aria-label="Previous work">‹</button>
+        <button type="button" class="tb-btn tb-ico" data-show="1" aria-label="Next work">›</button>
+        <button type="button" class="tb-btn tb-ico" data-show-close aria-label="Close">✕</button>
+      </div>
+    </header>
+    <div class="show-body" id="showBody"></div>
+  </section>
+</aside>
 
 <!-- filled by renderFooter() in app.js from SITE.contact -->
 <footer class="foot">
@@ -76,8 +136,21 @@
   <div class="tip-ev"><span class="tip-ev-label">evidence</span><code id="tip-ev"></code></div>
 </div>
 
-<script src="assets/js/data.js?v=19"></script>
-<script src="assets/js/icons.js?v=19"></script>
-<script src="assets/js/app.js?v=19"></script>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span class="face"><span id="toastMsg"></span><button type="button" class="tb-btn" id="toastUndo" hidden>Undo</button></span>
+</div>
+
+<script defer src="assets/js/data.js?v=32"></script>
+<script defer src="assets/js/icons.js?v=24"></script>
+<script defer src="assets/js/new-zellij-data.js?v=4"></script>
+<script defer src="assets/js/patterns.js?v=74"></script>
+<script defer src="assets/js/mash-day.js?v=6"></script>
+<script defer src="assets/js/day-glaze.js?v=7"></script>
+<script defer src="assets/js/field.js?v=238"></script>
+<script defer src="assets/js/planche.js?v=9"></script>
+<script defer src="assets/js/i18n.js?v=7"></script>
+<script defer src="assets/js/cv.js?v=20"></script>
+<script defer src="assets/js/work-dossiers.js?v=1"></script>
+<script defer src="assets/js/app.js?v=90"></script>
 </body>
 </html>

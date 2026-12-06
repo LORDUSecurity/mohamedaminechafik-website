@@ -54,12 +54,7 @@ window.SITE = {
     "site": "https://ai-text-ranking-630tcvp9y1c.qoder.website",
     "repo": "https://github.com/LORDUSecurity/litmus-ai-text-detector"
    },
-   "sample": {
-    "id": "1gBA6zsvmzqTs4Pvi_zoqSU6Kh1x2BZAU",
-    "name": "litmus-AI-Text-Detector.exe",
-    "bytes": 43657322,
-    "kind": "exe"
-   },
+   "sample": null,
    "skills": [
     "flask",
     "rest-api-design",
@@ -292,13 +287,10 @@ window.SITE = {
     "03_register.webp"
    ],
    "hero": "04_catalog_via_ui_login.webp",
-   "links": {},
-   "sample": {
-    "id": "1TXa99Jf987pNMZSZkyWF25VXJSc1BuIs",
-    "name": "cryptomarket.exe",
-    "bytes": 51360246,
-    "kind": "exe"
+   "links": {
+    "repo": "https://github.com/LORDUSecurity/cryptomarket"
    },
+   "sample": null,
    "skills": [
     "express",
     "rest-api-design",
@@ -585,7 +577,7 @@ window.SITE = {
      "ISE personas"
     ],
     [
-     "758 KB",
+     "776 KB",
      "guide PDF"
     ]
    ],
@@ -600,7 +592,7 @@ window.SITE = {
    "hero": "shot_ddm_p03_wired_flow.webp",
    "links": {},
    "sample": {
-    "id": "1lz2-yEIxOh4Dn8erV9ijZRBfcraMNlfJ",
+    "url": "assets/files/ise-ddm-guide.pdf",
     "name": "ise-ddm-guide.pdf",
     "bytes": 776183,
     "kind": "pdf"
@@ -741,8 +733,9 @@ window.SITE = {
     "06-final-comparison.webp"
    ],
    "hero": "06-final-comparison.webp",
+   "video": "cloud-demo.mp4",
    "links": {
-    "drive": "https://drive.google.com/drive/folders/1fQITA9mhpnVk4iVDQLxJmrMfuIYk_duq"
+    "drive": "https://drive.google.com/drive/folders/1f6ty3qLirX1WpVpxuPBIhINkGH89PAff"
    },
    "sample": null,
    "skills": [
@@ -810,13 +803,10 @@ window.SITE = {
     "shot_report.webp"
    ],
    "hero": "report-page-1.webp",
-   "links": {},
-   "sample": {
-    "id": "1au4_dQlO_h9nVTgPRHTq13rd5W4v4gml",
-    "name": "pentest-agent.exe",
-    "bytes": 35782356,
-    "kind": "exe"
+   "links": {
+    "repo": "https://github.com/LORDUSecurity/pentest-agent"
    },
+   "sample": null,
    "skills": [
     "flask",
     "rest-api-design",
@@ -851,7 +841,8 @@ window.SITE = {
      "note": "Django 5.2 with DRF 3.18; pagination configured centrally and search served from the app itself.",
      "ev": "backend/config/settings.py, backend/catalog/"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "laravel",
@@ -865,7 +856,8 @@ window.SITE = {
      "note": "Laravel 12 — routes, controllers, Eloquent and Blade inheritance for the admin CRUD forms.",
      "ev": "routes/web.php, app/Http/Controllers, admin/lessons/form.blade.php"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "express",
@@ -879,7 +871,8 @@ window.SITE = {
      "note": "Express 4 with one router per domain behind the MariaDB pools.",
      "ev": "backend/routes/{auth,products,orders,seller,admin}.js"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "flask",
@@ -897,7 +890,8 @@ window.SITE = {
      "note": "A Flask dashboard that runs the pipeline and holds the last report links.",
      "ev": "app.py (sample build)"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "java-servlets",
@@ -911,7 +905,8 @@ window.SITE = {
      "note": "Vanilla servlets and JSP/JSTL as the MVC and view layer on embedded Tomcat.",
      "ev": "Main.java (new Tomcat() + addWebapp), src/main/webapp"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "rest-api-design",
@@ -941,7 +936,8 @@ window.SITE = {
      "note": "Two endpoints the dashboard drives: /api/run and /api/report.",
      "ev": "app.py (sample build)"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "validation-uploads",
@@ -967,7 +963,8 @@ window.SITE = {
      "note": "Pydantic models so a verdict cannot arrive as a loose dict.",
      "ev": "models: GuardResult, TestCase, AttackSurface"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "react",
@@ -985,7 +982,8 @@ window.SITE = {
      "note": "React 19 with Router 7 and context providers for auth and cart.",
      "ev": "frontend/src/context/{AuthContext,CartContext}.jsx"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "angular",
@@ -999,7 +997,8 @@ window.SITE = {
      "note": "Angular 22 standalone components with a dev proxy to the API.",
      "ev": "frontend/src, proxy.conf.json"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "design-system-styling",
@@ -1013,7 +1012,8 @@ window.SITE = {
      "note": "Bootstrap 5 re-themed through Sass variable overrides.",
      "ev": "resources/sass/_variables.scss"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "database-engineering",
@@ -1039,7 +1039,8 @@ window.SITE = {
      "note": "MariaDB driver with H2 and SQLite for local runs — all three shipped inside the jar.",
      "ev": "pom.xml dependencies"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "auth-access-control",
@@ -1069,7 +1070,8 @@ window.SITE = {
      "note": "Identity is the product: logins centralised on a policy service.",
      "ev": "resume: Cisco ISE, AAA"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "ai-engineering",
@@ -1119,7 +1121,8 @@ window.SITE = {
      "note": "Built with AI-agent assistance and human-reviewed.",
      "ev": "operator-steered build"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "langchain",
@@ -1127,13 +1130,14 @@ window.SITE = {
    "cat": "ai",
    "grp": "ml",
    "defn": "ReAct agent loop over typed tools; the LLM stage stays optional so the pipeline runs offline.",
-   "icon": "graph",
+   "icon": "langchain",
    "uses": {
     "pentest": {
      "note": "Four `@tool` wrappers (recon, scan, exploit, report) behind a ReAct planner; disabled in the shipped build so runs reproduce offline.",
      "ev": "agent.py, tools/"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "jupyter",
@@ -1141,7 +1145,7 @@ window.SITE = {
    "cat": "ai",
    "grp": "ml",
    "defn": "Notebook-driven analysis: code, output and prose in one artefact, re-runnable from stored data.",
-   "icon": "textscan",
+   "icon": "jupyter",
    "uses": {
     "cse": {
      "note": "The whole three-stage cascade runs as a notebook, re-executed from the stored 5.0 GB of CSVs.",
@@ -1151,7 +1155,8 @@ window.SITE = {
      "note": "Five-session regression study as one notebook, ladder re-measured from `ec2_final_clean.csv`.",
      "ev": "G12_regression_seance_1_2_3_4_5final.ipynb"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "spss",
@@ -1159,13 +1164,14 @@ window.SITE = {
    "cat": "ai",
    "grp": "ml",
    "defn": "Statistical workbench for the cross-check: distributions, correlations and regression runs kept as reviewable output documents.",
-   "icon": "graph",
+   "icon": "spss",
    "uses": {
     "cloud": {
      "note": "Sessions 1–3 cross-checked outside the notebook: 7 `.spv` output documents — histograms, boxplots, simple and multiple regression — plus the S1–S3 write-up.",
      "ev": "SPSS/S1 S2 S3/*.spv, spss rapports_s1-2-3.pdf"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "machine-learning",
@@ -1173,7 +1179,7 @@ window.SITE = {
    "cat": "ai",
    "grp": "ml",
    "defn": "Fitting and comparing models on tabular data — boosted trees, clustering, feature selection, class weights.",
-   "icon": "trees",
+   "icon": "ml",
    "uses": {
     "cse": {
      "note": "XGBoost for both stages, variance and mutual-information feature selection, DBSCAN / KMeans / GMM compared on silhouette, ARI and NMI, class weights instead of SMOTE; RAPIDS GPU variants (cuml, cupy) re-run the stages.",
@@ -1183,7 +1189,8 @@ window.SITE = {
      "note": "Correlation and score plots used to drop redundant columns before the fit.",
      "ev": "shots/03-correlation-matrix.png, bench.md"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "model-evaluation",
@@ -1205,7 +1212,8 @@ window.SITE = {
      "note": "Linear, polynomial and random forest scored on the same 80/20 split with R², RMSE and MAE.",
      "ev": "bench.md, model_run.json"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "text-language-detection",
@@ -1213,13 +1221,14 @@ window.SITE = {
    "cat": "ai",
    "grp": "nlp",
    "defn": "Deciding what a document is made of.",
-   "icon": "textscan",
+   "icon": "aidetect",
    "uses": {
     "litmus": {
      "note": "AI-written text scoring with phrase-level evidence.",
      "ev": "backend detection engine"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "rag-retrieval",
@@ -1227,7 +1236,7 @@ window.SITE = {
    "cat": "ai",
    "grp": "nlp",
    "defn": "Answers out of your own documents: extraction, an indexed search, retrieval that cites.",
-   "icon": "graph",
+   "icon": "rag",
    "uses": {
     "esi": {
      "note": "PDF text with empty-password decrypt and docx/pptx by unzipping their XML, into a SQLite FTS5 index ranked by bm25 and accent-folded — behind a four-tier assistant: local answer, index, provider, keyless.",
@@ -1237,7 +1246,8 @@ window.SITE = {
      "note": "PDF, txt, md and docx ingestion for the detector.",
      "ev": "backend/extract.py, pypdf + PyMuPDF fallback"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "large-scale-data-wrangling",
@@ -1255,7 +1265,8 @@ window.SITE = {
      "note": "294,183 raw spot-price rows cleaned to 294,086 with 11 engineered columns before any model sees them.",
      "ev": "Datasets/ec2_final_clean.csv, EVIDENCE.md"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "aws-cloud-cost",
@@ -1273,7 +1284,8 @@ window.SITE = {
      "note": "294,183 EC2 spot-price rows across instance families, cleaned to 294,086 and scored on the notebook's own split.",
      "ev": "Datasets/ec2_raw.csv, Datasets/ec2_final_clean.csv, model_run.json"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "n8n",
@@ -1281,7 +1293,7 @@ window.SITE = {
    "cat": "cloud",
    "grp": "delivery",
    "defn": "Node-based workflow automation: HTTP triggers, function nodes and file watchers wired into a scheduled pipeline.",
-   "icon": "scaffold",
+   "icon": "n8n",
    "uses": {
     "raxag": {
      "note": "The config-parser pipeline: n8n watches a folder of `show running-config` dumps, fans out to the nine Python services and writes the workbook back.",
@@ -1291,7 +1303,8 @@ window.SITE = {
      "note": "The detector also ships as three committed workflows — AI-only (14 nodes), full pipeline (25) and human-review queue (7) — with the parsing in the workflow's own code nodes and every credentials map left empty.",
      "ev": "ai-text-detector/n8n/*.json"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "pyinstaller",
@@ -1325,7 +1338,8 @@ window.SITE = {
      "note": "Cloud price benchmark as `cloud-cost-prediction.exe` (10.0 MB).",
      "ev": "spec files"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "build-release-git",
@@ -1333,7 +1347,7 @@ window.SITE = {
    "cat": "cloud",
    "grp": "delivery",
    "defn": "Reproducible delivery: pinned dependencies, packaged artefacts and a publishable history.",
-   "icon": "deps",
+   "icon": "git",
    "uses": {
     "gameverse": {
      "note": "Maven shade for a portable jar plus a war for a real Tomcat, coordinates pinned to embedded Tomcat 9.0.104; public GitHub Classroom history.",
@@ -1363,7 +1377,8 @@ window.SITE = {
      "note": "Public repo kept to one clean commit with the course PDFs left untracked.",
      "ev": "github.com/LORDUSecurity/esi-wiki"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "docker-reproducible",
@@ -1371,7 +1386,7 @@ window.SITE = {
    "cat": "cloud",
    "grp": "environments",
    "defn": "One command starts the stack; results re-run from pinned seeds and named library versions.",
-   "icon": "clusters",
+   "icon": "docker",
    "uses": {
     "raxag": {
      "note": "docker compose up starts the n8n controller alongside the parser services — the whole pipeline in one command.",
@@ -1385,7 +1400,8 @@ window.SITE = {
      "note": "A fixed seed, a pinned 80/20 split and a script that says which library versions produced the table.",
      "ev": "cloud_price_bench.py, bench.md"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "penetration-testing",
@@ -1393,7 +1409,7 @@ window.SITE = {
    "cat": "security",
    "grp": "offensive",
    "defn": "Enumerating the attack surface, then proving each flaw with a replay instead of a guess.",
-   "icon": "replay",
+   "icon": "pentest",
    "uses": {
     "fixproof": {
      "note": "The crawl builds the attack-surface map first; the same payload is replayed pre- and post-patch to show the delta.",
@@ -1403,7 +1419,8 @@ window.SITE = {
      "note": "Recon and scanner passes enumerate headers, paths and parameters; the exploit module then replays SQLi and command injection on the bundled mock target.",
      "ev": "modules/recon.py, modules/scanner.py, modules/exploit.py"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "vulnerability-testing",
@@ -1411,7 +1428,7 @@ window.SITE = {
    "cat": "security",
    "grp": "offensive",
    "defn": "Fire the payload, prove it lands, then prove the patch holds — XSS and SQLi from both sides.",
-   "icon": "evidence",
+   "icon": "vulnscan",
    "uses": {
     "fixproof": {
      "note": "Injection and XSS checks replayed before and after the patch; the XSS verdict is three-state — reflected, unescaped, then confirmed by an alert dialog in headless Chromium.",
@@ -1425,7 +1442,8 @@ window.SITE = {
      "note": "Reflected XSS payloads and time/error-based SQLi probes fired at the mock target, both confirmed in the report output.",
      "ev": "report_self_xss.html, self_xss_proof.txt, live_run.json, modules/scanner.py"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "credential-secret-protection",
@@ -1451,7 +1469,8 @@ window.SITE = {
      "note": "Named weakness rather than a claim: the JWT default secret is still the placeholder.",
      "ev": "caveat: 'super_secret_jwt_key_change_me_in_prod'"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "hardening-guardrails",
@@ -1477,7 +1496,8 @@ window.SITE = {
      "note": "Double-submit CSRF compared with hmac.compare_digest, 8 calls per 900s.",
      "ev": "security.py"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "threat-modelled-delivery",
@@ -1495,7 +1515,8 @@ window.SITE = {
      "note": "Provider keys encrypted at rest and rate-limited lanes.",
      "ev": "backend security module"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "nac-identity",
@@ -1509,7 +1530,8 @@ window.SITE = {
      "note": "Cisco ISE deployed as Policy Admin, Policy Service and Monitoring personas; 802.1X on the wired edge with MAB fallback and dynamic VLAN assignment carried in the RADIUS reply, device admin separated on TACACS+.",
      "ev": "resume: Cisco ISE deployment, RADIUS / TACACS+"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "wireshark",
@@ -1517,7 +1539,7 @@ window.SITE = {
    "cat": "network",
    "grp": "ops",
    "defn": "Read a capture: filter, follow the stream, count what actually crossed the wire.",
-   "icon": "packets",
+   "icon": "wireshark",
    "uses": {
     "ise": {
      "note": "RADIUS and 802.1X handshakes traced packet-by-packet across the wired, wireless and VPN flows.",
@@ -1527,7 +1549,8 @@ window.SITE = {
      "note": "Captures reviewed against the mock target during the exploit stage.",
      "ev": "network.pkt"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "lab-automation",
@@ -1545,7 +1568,8 @@ window.SITE = {
      "note": "Parsers per service, with LLDP neighbour rows stitched back into a link map.",
      "ev": "resume: CLI parsers, LLDP topology rebuild"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "network-detection-datasets",
@@ -1553,13 +1577,14 @@ window.SITE = {
    "cat": "network",
    "grp": "detection",
    "defn": "Reading real traffic as a detection problem.",
-   "icon": "packets",
+   "icon": "ids",
    "uses": {
     "cse": {
      "note": "CSE-CIC-IDS2018 netflow labels as the ground truth for the cascade.",
      "ev": "Datasets/ shards"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "javascript",
@@ -1585,7 +1610,8 @@ window.SITE = {
      "note": "The Angular 22 front end is one JS family with the rest: TypeScript source, plain-JS browser bundle, standalone components.",
      "ev": "frontend/src"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "typescript",
@@ -1599,7 +1625,8 @@ window.SITE = {
      "note": "Angular 22 standalone components compiled under TS ~6.0.",
      "ev": "frontend/angular.json, tsconfig.json"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "html-css",
@@ -1613,7 +1640,8 @@ window.SITE = {
      "note": "Blade layouts plus shipped static pages.",
      "ev": "resources/views/layouts/app.blade.php, public/pages/*.html"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "python",
@@ -1651,7 +1679,8 @@ window.SITE = {
      "note": "Agent loop, module glue and the report writer behind the dashboard.",
      "ev": "pentest_agent/agent.py, modules/"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "php",
@@ -1665,7 +1694,8 @@ window.SITE = {
      "note": "Controllers, Eloquent models, middleware and migrations all in PHP 8.2.",
      "ev": "composer.json (php ^8.2), app/Http/Controllers"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "java",
@@ -1679,7 +1709,8 @@ window.SITE = {
      "note": "13 servlets over an MVC layer, plus filters and repositories.",
      "ev": "src/main/java/controller, service, repository"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "sql",
@@ -1701,7 +1732,8 @@ window.SITE = {
      "note": "Table-per-domain migrations for letters, numbers, colours, lessons.",
      "ev": "database/migrations/*.php"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "solidity",
@@ -1715,7 +1747,8 @@ window.SITE = {
      "note": "The payment contract: stored balances, escrow, 2% admin fee.",
      "ev": "contracts/contracts/CryptoMarketPayment.sol (pragma ^0.8.21)"
     }
-   }
+   },
+   "core": false
   },
   {
    "id": "automated-testing",
@@ -1745,7 +1778,8 @@ window.SITE = {
      "note": "No automated tests; screenshots are the evidence.",
      "ev": "caveat: contracts/test/ holds only .gitkeep"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "technical-writing",
@@ -1767,7 +1801,8 @@ window.SITE = {
      "note": "The five session write-ups and the SPSS appendix that go with the notebook.",
      "ev": "SPSS/*.spv, EVIDENCE.md"
     }
-   }
+   },
+   "core": true
   },
   {
    "id": "bilingual-working-fr-en",
@@ -1785,7 +1820,8 @@ window.SITE = {
      "note": "Documentation in English and Chinese for the vendor context.",
      "ev": "resume: bilingual guide"
     }
-   }
+   },
+   "core": true
   }
  ],
  "categories": [
@@ -2179,6 +2215,8 @@ window.SITE = {
   "github": "https://github.com/LORDUSecurity",
   "linkedin": "https://www.linkedin.com/in/mohamed-amine-chafik-8b747532b",
   "instagram": "https://www.instagram.com/amine.thelord/",
-  "facebook": "https://www.facebook.com/amine.thelord.3"
+  "facebook": "https://www.facebook.com/amine.thelord.3",
+  "site": "chafik.is-a.dev",
+  "site_url": "https://chafik.is-a.dev/"
  }
 };

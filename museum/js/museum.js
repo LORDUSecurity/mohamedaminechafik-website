@@ -1,7 +1,8 @@
 ;(function(){
-/* Gallery architecture, ornament and framed-painting assembly.
-   Everything is real geometry: recessed wall panels, mitred multi-band frames,
-   stretched canvas planes, brass picture lights, cornices, coffers, marble. */
+/* Gallery architecture, ornament and framed-painting assembly — the riad
+   hang. Everything is real geometry: horseshoe portals, recessed mihrab
+   niches, mitred multi-band frames with strapwork relief, stretched canvas
+   planes, brass picture lights, zellige floors, a carved-cedar dome. */
 'use strict';
 
 const ROOM = {
@@ -16,6 +17,8 @@ const ROOM = {
   panelCY: 2.05,   // panel centre height
   wallX: 7.85      // recessed painting surface plane
 };
+
+const CLERESTORY = { w: 1.54, h: 0.94, cy: 5.96, frontCy: 6.46, frontH: 0.78 };
 
 /* the plaster each recess is finished with, handed out so the corruption can
    cut through it: one material per panel, built as the panels are */
@@ -62,117 +65,128 @@ function noiseCanvas(W, H, base, amp, rnd, blobs) {
   return c;
 }
 
-/* Acanthus-scroll relief repeated along the frame moulding. */
-function ornamentReliefCanvas(periodPx, H, seed) {
+/* Geometric strapwork relief — interlaced eight-point stars over a running
+   diamond lattice, the carved-plaster vocabulary that replaces the acanthus.
+   Same height-map contract as before: light stands proud, dark is cut away. */
+function strapReliefCanvas(periodPx, H, seed) {
   const W = periodPx * 8;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   const rnd = Art.mulberry32(seed);
   ctx.fillStyle = '#7a7a7a'; ctx.fillRect(0, 0, W, H);
-  /* beaded inner row */
-  const bead = H * 0.16;
+  const star = (cx, cy, r) => {
+    for (const rot of [0, Math.PI / 4]) {
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = rot + k * Math.PI / 2 + Math.PI / 4;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = '#565656'; ctx.lineWidth = H * 0.10; ctx.stroke();
+      ctx.strokeStyle = '#f4f4f4'; ctx.lineWidth = H * 0.05; ctx.stroke();
+    }
+  };
+  for (let k = 0; k < 8; k++) star((k + 0.5) * periodPx, H * 0.5, periodPx * 0.30);
+  /* the lattice runs edge to edge and ties the stars into one band */
+  for (const dir of [1, -1]) {
+    for (let x = -H; x < W + H; x += periodPx * 0.5) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + dir * H, H);
+      ctx.strokeStyle = '#5e5e5e'; ctx.lineWidth = H * 0.07; ctx.stroke();
+      ctx.strokeStyle = '#dcdcdc'; ctx.lineWidth = H * 0.035; ctx.stroke();
+    }
+  }
+  /* beads along the sight edge, flat fillets top and bottom */
   for (let x = periodPx * 0.5; x < W; x += periodPx) {
-    const g = ctx.createRadialGradient(x, H * 0.13, 0, x, H * 0.13, bead);
+    const g = ctx.createRadialGradient(x, H * 0.1, 0, x, H * 0.1, H * 0.09);
     g.addColorStop(0, '#ffffff'); g.addColorStop(0.7, '#9a9a9a'); g.addColorStop(1, '#6f6f6f');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, H * 0.13, bead, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, H * 0.1, H * 0.09, 0, 7); ctx.fill();
   }
-  /* leaf scrolls */
-  for (let k = 0; k < 8; k++) {
-    const x0 = k * periodPx;
-    for (let i = 0; i < 26; i++) {
-      const t = i / 25;
-      const cx = x0 + periodPx * (0.12 + t * 0.76);
-      const cy = H * (0.44 + Math.sin(t * Math.PI * 2) * 0.16);
-      const r = H * (0.10 + Math.sin(t * Math.PI) * 0.09);
-      const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r);
-      g.addColorStop(0, '#f8f8f8'); g.addColorStop(0.6, '#a5a5a5'); g.addColorStop(1, '#6b6b6b');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.5, r, (t - 0.5) * 1.1 + rnd() * 0.2, 0, 7); ctx.fill();
-    }
-    /* egg-and-dart between scrolls */
-    const ex = x0 + periodPx * 0.5;
-    const g2 = ctx.createRadialGradient(ex, H * 0.82, 0, ex, H * 0.82, H * 0.13);
-    g2.addColorStop(0, '#ffffff'); g2.addColorStop(1, '#747474');
-    ctx.fillStyle = g2;
-    ctx.beginPath(); ctx.ellipse(ex, H * 0.82, H * 0.1, H * 0.13, 0, 0, 7); ctx.fill();
-  }
-  /* top and bottom flat fillets */
-  ctx.fillStyle = '#d2d2d2'; ctx.fillRect(0, 0, W, H * 0.045);
-  ctx.fillStyle = '#8e8e8e'; ctx.fillRect(0, H * 0.95, W, H * 0.05);
+  ctx.fillStyle = '#d2d2d2'; ctx.fillRect(0, 0, W, H * 0.04);
+  ctx.fillStyle = '#8e8e8e'; ctx.fillRect(0, H * 0.955, W, H * 0.045);
   return c;
 }
 
-/* Warm grey marble with veins, built as a 2x2 tile block. */
-function marbleCanvases(seed, rnd) {
-  const S = 1024;
+/* Fassi zellige: eight-pointed stars set in a dark lattice over clay. Cut in
+   four tones of the same pit — slate, stone, graphite, bone — so the floor
+   reads as carved inlay rather than a spill of paint. Built as a 2x2 block of
+   panels so the grout grid reads at walking scale. */
+function zelligeCanvases(seed, rnd) {
+  const S = 1024, half = S / 2;
   const c = document.createElement('canvas');
   c.width = c.height = S;
   const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, S, S);
-  g.addColorStop(0, '#cfc6b2'); g.addColorStop(0.5, '#c0b7a2'); g.addColorStop(1, '#aca391');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-  /* tonal blotches */
-  for (let i = 0; i < 90; i++) {
-    const x = rnd() * S, y = rnd() * S, r = S * (0.04 + rnd() * 0.2);
-    const bg = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const light = rnd() > 0.45;
-    bg.addColorStop(0, light ? 'rgba(226,219,201,.42)' : 'rgba(126,118,100,.34)');
-    bg.addColorStop(1, 'rgba(170,162,144,0)');
-    ctx.fillStyle = bg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  /* veins */
-  for (let i = 0; i < 34; i++) {
-    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(84,76,64,.34)' : 'rgba(224,218,202,.30)';
-    ctx.lineWidth = 0.6 + rnd() * 3.2;
-    ctx.beginPath();
-    let x = rnd() * S, y = rnd() * S;
-    ctx.moveTo(x, y);
-    const dir = rnd() * Math.PI;
-    for (let k = 0; k < 26; k++) {
-      x += Math.cos(dir) * S * 0.04 + (rnd() - 0.5) * S * 0.03;
-      y += Math.sin(dir) * S * 0.04 + (rnd() - 0.5) * S * 0.03;
-      ctx.lineTo(x, y);
+  const cols = ['#4f5a5e', '#6b6558', '#3a3833', '#c3baa4'];
+  ctx.fillStyle = '#171512'; ctx.fillRect(0, 0, S, S);
+  for (let pi = 0; pi < 4; pi++) {
+    const x0 = (pi % 2) * half, y0 = (pi >> 1) * half;
+    ctx.fillStyle = '#c2bfb6';
+    ctx.fillRect(x0 + 5, y0 + 5, half - 10, half - 10);
+    const n = 3, cell = (half - 10) / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const cx = x0 + 5 + (i + 0.5) * cell, cy = y0 + 5 + (j + 0.5) * cell;
+      const col = cols[(i + j + pi) % 4];
+      for (const rot of [0, Math.PI / 4]) {
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = rot + k * Math.PI / 2 + Math.PI / 4;
+          const x = cx + Math.cos(a) * cell * 0.47, y = cy + Math.sin(a) * cell * 0.47;
+          k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = col; ctx.fill();
+        ctx.strokeStyle = '#171512'; ctx.lineWidth = cell * 0.045; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.08, 0, 7);
+      ctx.fillStyle = '#d8d5cf'; ctx.fill();
     }
-    ctx.stroke();
+    /* tonal wear so no panel is flat */
+    for (let i = 0; i < 14; i++) {
+      const x = x0 + rnd() * half, y = y0 + rnd() * half, r = half * (0.05 + rnd() * 0.12);
+      const bg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      bg.addColorStop(0, rnd() > 0.5 ? 'rgba(255,248,230,.10)' : 'rgba(20,16,10,.12)');
+      bg.addColorStop(1, 'rgba(128,128,128,0)');
+      ctx.fillStyle = bg; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
   }
-  /* grain */
-  ctx.globalAlpha = 0.16;
+  ctx.globalAlpha = 0.14;
   ctx.drawImage(noiseCanvas(512, 512, 0.5, 0.7, rnd, 0), 0, 0, S, S);
   ctx.globalAlpha = 1;
-  /* grout lines make a 1.35 m tile grid (2x2 tiles per texture repeat) */
-  ctx.strokeStyle = 'rgba(46,42,36,.55)'; ctx.lineWidth = 3;
+  /* grout lines make the panel grid (2x2 panels per texture repeat) */
+  ctx.strokeStyle = 'rgba(28,24,18,.6)'; ctx.lineWidth = 3;
   ctx.strokeRect(0, 0, S / 2, S / 2);
   ctx.strokeRect(S / 2, 0, S / 2, S / 2);
   ctx.strokeRect(0, S / 2, S / 2, S / 2);
   ctx.strokeRect(S / 2, S / 2, S / 2, S / 2);
 
-  const rough = noiseCanvas(512, 512, 0.24, 0.3, rnd, 60);
+  const rough = noiseCanvas(512, 512, 0.22, 0.28, rnd, 60);
   const rctx = rough.getContext('2d');
   rctx.globalCompositeOperation = 'source-over';
   rctx.fillStyle = 'rgba(255,255,255,.34)';
-  /* polished sheen over the tile faces, matt along the grout */
+  /* hand-polished glaze on the star faces, matt along the grout */
   rctx.fillRect(0, 0, S, S);
   rctx.globalCompositeOperation = 'multiply';
   rctx.drawImage(c, 0, 0, 512, 512);
   return { color: c, rough: rough };
 }
 
-/* Plaster with a picture-light wash baked into the recess. */
+/* Tadelakt with a picture-light wash and a carved niche, baked into the
+   recess. */
 function panelBackCanvas(wPx, hPx, seed) {
   const c = document.createElement('canvas');
   c.width = wPx; c.height = hPx;
   const ctx = c.getContext('2d');
   const rnd = Art.mulberry32(seed);
   const g = ctx.createLinearGradient(0, 0, 0, hPx);
-  g.addColorStop(0, '#e2dccf'); g.addColorStop(0.35, '#d8d1c3'); g.addColorStop(1, '#bdb6a8');
+  g.addColorStop(0, '#f1efe8'); g.addColorStop(0.35, '#e6e3db'); g.addColorStop(1, '#cdc9c0');
   ctx.fillStyle = g; ctx.fillRect(0, 0, wPx, hPx);
   /* light pool from the fixture above */
   ctx.globalCompositeOperation = 'lighter';
   const cx = wPx * 0.5, cy = -hPx * 0.06, r = wPx * 0.95;
   const pg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-  pg.addColorStop(0, 'rgba(255,224,168,.42)');
+  pg.addColorStop(0, 'rgba(255,226,170,.42)');
   pg.addColorStop(0.45, 'rgba(255,214,158,.14)');
   pg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = pg; ctx.fillRect(0, 0, wPx, hPx);
@@ -180,23 +194,45 @@ function panelBackCanvas(wPx, hPx, seed) {
   /* Shadow cast by the frame. The recess still has to sit in the wall, so the
      drop stays — but at half the depth it used to be. Read at walking distance
      the old bands were the single largest contributor to "the walls are dirty":
-     a multiply at 0.46 grey, tiled once per panel, twenty-four times in the room.
-     Baked shadow is only allowed to say *which way the light comes from*. */
+     a multiply at 0.46 grey, tiled once per panel, twenty-four times in the
+     room. Baked shadow is only allowed to say *which way the light comes
+     from*. */
   ctx.globalCompositeOperation = 'multiply';
   const fw = wPx * 0.62, fh = hPx * 0.78;
   const fx = (wPx - fw) / 2, fy = (hPx - fh) / 2;
   const sg = ctx.createLinearGradient(0, fy, 0, fy + hPx * 0.2);
-  sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(1, 'rgba(214,208,197,1)');
+  sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(1, 'rgba(216,206,190,1)');
   ctx.fillStyle = sg;
   ctx.fillRect(0, fy, wPx, hPx * 0.2);
   /* soft drop under and to the right of the frame */
   const dg = ctx.createLinearGradient(fx + fw, 0, fx + fw + wPx * 0.12, 0);
-  dg.addColorStop(0, 'rgba(172,165,153,1)'); dg.addColorStop(1, 'rgba(255,255,255,1)');
+  dg.addColorStop(0, 'rgba(176,164,144,1)'); dg.addColorStop(1, 'rgba(255,255,255,1)');
   ctx.fillStyle = dg; ctx.fillRect(fx + fw, fy - hPx * 0.05, wPx * 0.12, fh + hPx * 0.15);
   const bg = ctx.createLinearGradient(0, fy + fh, 0, fy + fh + hPx * 0.14);
-  bg.addColorStop(0, 'rgba(168,161,150,1)'); bg.addColorStop(1, 'rgba(255,255,255,1)');
+  bg.addColorStop(0, 'rgba(172,158,134,1)'); bg.addColorStop(1, 'rgba(255,255,255,1)');
   ctx.fillStyle = bg; ctx.fillRect(fx - wPx * 0.06, fy + fh, fw + wPx * 0.12, hPx * 0.14);
   ctx.globalCompositeOperation = 'source-over';
+  /* the niche: a horseshoe struck around the picture in the recess's own
+     plaster — the same profile as the portals, so the room speaks one language
+     at every scale. Canvas y runs down, so the arc is written flipped. */
+  const aw = fw * 0.66, rr = aw * 1.08, th = Math.acos(aw / rr);
+  const ncy = fy + fh * 0.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - aw, fy + fh + hPx * 0.055);
+  ctx.lineTo(cx - aw, ncy + rr * Math.sin(th));
+  for (let i = 0; i <= 40; i++) {
+    const a = Math.PI + th - (Math.PI + 2 * th) * i / 40;
+    ctx.lineTo(cx + rr * Math.cos(a), ncy - rr * Math.sin(a));
+  }
+  ctx.lineTo(cx + aw, fy + fh + hPx * 0.055);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = 'rgba(255,246,224,.07)';
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = 'rgba(126,104,68,.34)'; ctx.lineWidth = wPx * 0.014;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,244,214,.20)'; ctx.lineWidth = wPx * 0.005;
+  ctx.stroke();
   /* plaster tooth */
   ctx.globalAlpha = 0.05;
   ctx.drawImage(noiseCanvas(256, 256, 0.5, 0.55, rnd, 0), 0, 0, wPx, hPx);
@@ -234,41 +270,40 @@ function wallCanvas(seed, wPx, hPx, tone) {
 function buildMaterials(renderer, rnd) {
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-  const marble = marbleCanvases(1, rnd);
-  const marbleMap = canvasTexture(marble.color, { repeat: [16 / 2.7, 54 / 2.7], anisotropy: maxAniso });
-  marbleMap.wrapS = marbleMap.wrapT = THREE.RepeatWrapping;
-  const marbleRough = canvasTexture(marble.rough, { data: true, repeat: [16 / 2.7, 54 / 2.7] });
-  marbleRough.wrapS = marbleRough.wrapT = THREE.RepeatWrapping;
+  const zellige = zelligeCanvases(1, rnd);
+  const zelligeMap = canvasTexture(zellige.color, { repeat: [16 / 2.7, 54 / 2.7], anisotropy: maxAniso });
+  zelligeMap.wrapS = zelligeMap.wrapT = THREE.RepeatWrapping;
+  const zelligeRough = canvasTexture(zellige.rough, { data: true, repeat: [16 / 2.7, 54 / 2.7] });
+  zelligeRough.wrapS = zelligeRough.wrapT = THREE.RepeatWrapping;
 
   const floor = new THREE.MeshStandardMaterial({
-    map: marbleMap, roughnessMap: marbleRough, roughness: 0.26, metalness: 0.0,
-    envMapIntensity: 0.8, color: 0xffffff
+    map: zelligeMap, roughnessMap: zelligeRough, roughness: 0.22, metalness: 0.0,
+    envMapIntensity: 0.9, color: 0xffffff
   });
 
-  /* repeat 1 vertically so the plaster gradient runs floor -> cornice once */
-  const wallTone = ['#ded7cb', '#d5cec2', '#b9b2a6'];
+  /* repeat 1 vertically so the plaster gradient runs floor -> cornice once.
+     Tadelakt is a warm white, not a mustard — the yellow cast is off it. */
+  const wallTone = ['#f2ebdf', '#e5dac8', '#cbbca5'];
   const wallMat = new THREE.MeshStandardMaterial({
     map: canvasTexture(wallCanvas(7, 1024, 512, wallTone), { repeat: [6, 1] }),
-    roughness: 0.86, metalness: 0, envMapIntensity: 0.62
+    roughness: 0.82, metalness: 0, envMapIntensity: 0.66
   });
   wallMat.map.wrapS = wallMat.map.wrapT = THREE.RepeatWrapping;
 
-  const trimTone = ['#e0dacf', '#d8d1c4', '#c0b8a7'];
+  const trimTone = ['#f6f0e6', '#ebe1d1', '#d6c8b3'];
   const trimMat = new THREE.MeshStandardMaterial({
     map: canvasTexture(wallCanvas(11, 512, 512, trimTone)),
-    roughness: 0.8, metalness: 0, envMapIntensity: 0.66
+    roughness: 0.76, metalness: 0, envMapIntensity: 0.70
   });
 
-  /* Downward-facing plaster catches no direct light; this stands in for the
-     bounce the lantern feeds into the upper volume. */
   const ceilingMat = new THREE.MeshStandardMaterial({
-    map: canvasTexture(wallCanvas(23, 512, 512, ['#e8e2d6', '#ded7cb', '#c8c1b2'])),
-    roughness: 0.9, metalness: 0, envMapIntensity: 0.55,
-    emissive: 0x7a6b53, emissiveIntensity: 0.55
+    map: canvasTexture(wallCanvas(23, 512, 512, ['#f5efe3', '#ebe3d3', '#d7cab5'])),
+    roughness: 0.88, metalness: 0, envMapIntensity: 0.62,
+    emissive: 0x7d6b53, emissiveIntensity: 0.42
   });
 
   /* three frame finishes, all with real relief */
-  const relief = ornamentReliefCanvas(128, 96, 5);
+  const relief = strapReliefCanvas(128, 96, 5);
   const reliefN = Art.normalFromHeight(relief, 1.7);
 
   function frameMaterial(cfg) {
@@ -288,38 +323,40 @@ function buildMaterials(renderer, rnd) {
   }
 
   const frames = {
-    gilt: frameMaterial({ color: 0xa8842f, metalness: 0.92, rough: 0.34, roughVar: 0.30, relief: 1.35, env: 1.15 }),
-    darkGilt: frameMaterial({ color: 0x6d5223, metalness: 0.82, rough: 0.44, roughVar: 0.26, relief: 1.2, env: 0.9 }),
-    ebonized: frameMaterial({ color: 0x241a12, metalness: 0.15, rough: 0.5, roughVar: 0.22, relief: 0.85, env: 0.5 }),
-    bronze: frameMaterial({ color: 0x5b4a33, metalness: 0.7, rough: 0.4, roughVar: 0.3, relief: 1.1, env: 0.85 })
+    /* saffron gold leaf over carved cedar — the framer's gesso, not brass */
+    gilt: frameMaterial({ color: 0xc08a2a, metalness: 0.85, rough: 0.36, roughVar: 0.30, relief: 1.35, env: 1.1 }),
+    /* deep cedar, unpainted, the timber the marabouts' doors are cut from */
+    darkGilt: frameMaterial({ color: 0x5d3a16, metalness: 0.3, rough: 0.52, roughVar: 0.26, relief: 1.2, env: 0.7 }),
+    /* Majorelle lacquer: the one finish in the room that is a colour, not a
+       metal */
+    ebonized: frameMaterial({ color: 0x253268, metalness: 0.25, rough: 0.4, roughVar: 0.22, relief: 0.9, env: 0.8 }),
+    /* hammered copper, patinated at the edges */
+    bronze: frameMaterial({ color: 0x7c4a26, metalness: 0.82, rough: 0.42, roughVar: 0.3, relief: 1.1, env: 0.9 })
   };
 
   const brass = new THREE.MeshStandardMaterial({
-    color: 0x9c7f45, metalness: 0.95, roughness: 0.3, envMapIntensity: 1.1
+    color: 0xa98544, metalness: 0.94, roughness: 0.28, envMapIntensity: 1.2
   });
   const brassHot = new THREE.MeshStandardMaterial({
-    color: 0xd9b878, metalness: 0.9, roughness: 0.24, emissive: 0xffcf8a, emissiveIntensity: 0.9
+    color: 0xe6bf78, metalness: 0.88, roughness: 0.22, emissive: 0xffc066, emissiveIntensity: 1.22
   });
 
-  /* Carved stone for the sculptures. The floor's marble at a repeat that reads
-     on a 30 cm head, over a chisel-facet normal so no surface is perfectly
-     smooth — polished plaster is what gives procedural sculpture its look. */
-  const sculptMap = canvasTexture(marbleCanvases(3, rnd).color, { repeat: [1.6, 1.6], anisotropy: maxAniso });
-  sculptMap.wrapS = sculptMap.wrapT = THREE.RepeatWrapping;
+  /* Glazed terracotta for the vessels: the same pit glazes the floor is cut
+     with, thrown on a lathe instead of set in stone. */
   const chisel = canvasTexture(Art.normalFromHeight(noiseCanvas(256, 256, 0.5, 0.3, rnd, 110), 0.6),
     { data: true, wrap: THREE.RepeatWrapping, repeat: [3, 3] });
   const bustMat = new THREE.MeshPhysicalMaterial({
-    map: sculptMap, color: 0xf1ebdf, roughness: 0.44, metalness: 0,
-    normalMap: chisel, normalScale: new THREE.Vector2(0.32, 0.32),
-    clearcoat: 0.3, clearcoatRoughness: 0.5, envMapIntensity: 0.9,
-    sheen: 0.3, sheenColor: new THREE.Color(0xd9cdb6)
+    color: 0xdfd9cc, roughness: 0.24, metalness: 0,
+    normalMap: chisel, normalScale: new THREE.Vector2(0.18, 0.18),
+    clearcoat: 0.8, clearcoatRoughness: 0.16, envMapIntensity: 1.0,
+    sheen: 0.2, sheenColor: new THREE.Color(0xcfc9bb)
   });
   const bronzeMat = new THREE.MeshStandardMaterial({
-    color: 0x6a5233, metalness: 0.9, roughness: 0.4,
+    color: 0x8a5a30, metalness: 0.9, roughness: 0.42,
     normalMap: chisel, normalScale: new THREE.Vector2(0.26, 0.26),
     envMapIntensity: 1.15
   });
-  const stoneTrim = new THREE.MeshStandardMaterial({ color: 0x9c937f, roughness: 0.5, metalness: 0, envMapIntensity: 0.5 });
+  const stoneTrim = new THREE.MeshStandardMaterial({ color: 0xb5b1a6, roughness: 0.5, metalness: 0, envMapIntensity: 0.5 });
 
   return { floor, wallMat, trimMat, ceilingMat, frames, brass, brassHot, bustMat, bronzeMat, stoneTrim, maxAniso, reliefN };
 }
@@ -327,26 +364,23 @@ function buildMaterials(renderer, rnd) {
 /* ------------------------------------------------------------- environment */
 
 function makeEnvironment(renderer) {
-  /* A miniature warm-gallery HDR: bright skylight band above, dim bounce below,
-     baked with PMREM so gilt and varnish get believable specular reflections. */
+  /* Warm Moroccan Riad HDR: golden skylight above + amber fanous lantern speculars */
   const W = 128, H = 64;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#8e8676'); g.addColorStop(0.3, '#4c4840');
-  g.addColorStop(0.52, '#3a3630'); g.addColorStop(1, '#191713');
+  g.addColorStop(0, '#ae8a5c'); g.addColorStop(0.3, '#684f35');
+  g.addColorStop(0.54, '#473624'); g.addColorStop(1, '#211810');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  /* skylight band */
-  ctx.fillStyle = 'rgba(255,240,210,.95)';
-  ctx.fillRect(0, H * 0.02, W, H * 0.09);
-  /* warm picture lights around the horizon */
+  ctx.fillStyle = 'rgba(255,228,174,.98)';
+  ctx.fillRect(0, H * 0.02, W, H * 0.10);
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 12; i++) {
     const x = (i + 0.5) * W / 12, y = H * 0.42;
-    const rg = ctx.createRadialGradient(x, y, 0, x, y, W * 0.055);
-    rg.addColorStop(0, 'rgba(255,196,124,.8)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = rg; ctx.fillRect(x - W * 0.06, y - H * 0.3, W * 0.12, H * 0.6);
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, W * 0.062);
+    rg.addColorStop(0, 'rgba(255,188,102,.90)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(x - W * 0.07, y - H * 0.3, W * 0.14, H * 0.6);
   }
   ctx.globalCompositeOperation = 'source-over';
   const tex = new THREE.CanvasTexture(c);
@@ -369,31 +403,111 @@ function box(w, h, d, mat, x, y, z) {
   return m;
 }
 
-function buildSideWall(matWall, matTrim, side) {
+/* The horseshoe: two jambs and an arc whose radius overshoots half the
+   opening, so the curve bulges past the cheeks before it closes — the
+   profile every Moroccan doorway keeps. Points run [x, y] from the floor at
+   y = 0; `springY` is the arc's centre height, so the crown sits at
+   springY + r. */
+function horseshoePts(ow, springY, bulge, n) {
+  const r = ow * (1 + bulge);
+  const th = Math.acos(Math.min(1, ow / r));
+  const pts = [[-ow, 0], [-ow, springY - r * Math.sin(th)]];
+  for (let i = 1; i <= n; i++) {
+    const a = Math.PI + th - (Math.PI + 2 * th) * i / n;
+    pts.push([r * Math.cos(a), springY + r * Math.sin(a)]);
+  }
+  pts.push([ow, springY - r * Math.sin(th)], [ow, 0]);
+  return pts;
+}
+
+/* A carved band following the arch: the ring between the opening and one
+   offset outward by `t`, walked as a single closed loop — the same rule the
+   frames follow, one cut, no mitre lines to hide. */
+function archBandGeo(ow, springY, bulge, t, depth) {
+  const r1 = ow * (1 + bulge), r2 = r1 + t;
+  const th1 = Math.acos(Math.min(1, ow / r1));
+  const th2 = Math.acos(Math.min(1, (ow + t) / r2));
+  const ow2 = ow + t;
+  const arc = (r, th, rev) => {
+    const out = [];
+    for (let i = 0; i <= 40; i++) {
+      const k = rev ? 40 - i : i;
+      const a = Math.PI + th - (Math.PI + 2 * th) * k / 40;
+      out.push([r * Math.cos(a), springY + r * Math.sin(a)]);
+    }
+    return out;
+  };
+  const y1 = springY - r1 * Math.sin(th1);
+  const y2 = springY - r2 * Math.sin(th2);
+  const loop = [[-ow2, 0], [-ow2, y2]]
+    .concat(arc(r2, th2, false), [[ow2, y2], [ow2, 0], [ow, 0], [ow, y1]],
+      arc(r1, th1, true), [[-ow, y1], [-ow, 0]]);
+  const s = new THREE.Shape();
+  s.moveTo(loop[0][0], loop[0][1]);
+  for (let i = 1; i < loop.length; i++) s.lineTo(loop[i][0], loop[i][1]);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
+  /* ExtrudeGeometry writes world-unit UVs; the band wants its plaster fitted
+     once across its own width and height instead. */
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, (uv.getX(i) + ow2) / (2 * ow2), uv.getY(i) / (springY + r2));
+  return geo;
+}
+
+/* The same fix for the cut portal wall: repeat the wall canvas at roughly the
+   spacing the flat side walls use (a tile every ~2.7 m across, one gradient
+   up the height). */
+function wallGeoUV(geo) {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, uv.getX(i) * (6 / (ROOM.halfW * 2)), uv.getY(i) / ROOM.height);
+}
+
+
+function buildSideWall(matWall, matTrim, side, windowZs) {
   /* side: -1 = left wall (normal +x), +1 = right wall (normal -x) */
   const g = new THREE.Group();
   const x = side * ROOM.halfW;
   const len = ROOM.zFront - ROOM.zBack;
   const zc = (ROOM.zFront + ROOM.zBack) / 2;
+  const wx = x + side * 0.15;
 
-  /* continuous wall plane (the recess fronts sit in front of it) */
-  const back = box(0.3, ROOM.height, len, matWall, x + side * 0.15, ROOM.height / 2, zc);
-  g.add(back);
+  /* Cut clean rectangular clerestory window openings just under ceiling height */
+  const wzs = (windowZs || []).slice().sort((a, b) => a - b);
+  if (!wzs.length) {
+    g.add(box(0.3, ROOM.height, len, matWall, wx, ROOM.height / 2, zc));
+  } else {
+    const yLo = CLERESTORY.cy - CLERESTORY.h / 2;
+    const yHi = CLERESTORY.cy + CLERESTORY.h / 2;
+    const hw = CLERESTORY.w / 2;
+    g.add(box(0.3, yLo, len, matWall, wx, yLo / 2, zc));
+    g.add(box(0.3, ROOM.height - yHi, len, matWall, wx, (ROOM.height + yHi) / 2, zc));
+    let curZ = ROOM.zBack;
+    for (const wz of wzs) {
+      const a = curZ, b = wz - hw;
+      if (b > a + 0.01) g.add(box(0.3, CLERESTORY.h, b - a, matWall, wx, CLERESTORY.cy, (a + b) / 2));
+      curZ = wz + hw;
+    }
+    if (ROOM.zFront > curZ + 0.01) {
+      g.add(box(0.3, CLERESTORY.h, ROOM.zFront - curZ, matWall, wx, CLERESTORY.cy, (ROOM.zFront + curZ) / 2));
+    }
+  }
 
   /* pilasters between panels + at both ends */
-  const zs = ROOM.panelZs;
+  const zs = ROOM.panelZs.slice().sort((a, b) => a - b);
   const pilasterZs = [ROOM.zFront - 1.2];
   for (let i = 0; i < zs.length - 1; i++) pilasterZs.push((zs[i] + zs[i + 1]) / 2);
   pilasterZs.push(ROOM.zBack + 1.2);
   for (const pz of pilasterZs) {
-    g.add(box(0.16, ROOM.height, 0.62, matTrim, x - side * 0.08, ROOM.height / 2, pz));
-    g.add(box(0.24, 0.34, 0.78, matTrim, x - side * 0.12, ROOM.height - 0.6, pz));
-    g.add(box(0.22, 0.26, 0.74, matTrim, x - side * 0.11, 0.13, pz));
+    g.add(box(0.22, ROOM.height - 1.27, 0.58, matTrim, x - side * 0.11, (ROOM.height - 0.23) / 2, pz));
+    g.add(box(0.28, 0.34, 0.76, matTrim, x - side * 0.14, ROOM.height - 0.6, pz));
+    g.add(box(0.26, 0.54, 0.72, matTrim, x - side * 0.13, 0.27, pz));
   }
 
   /* skirting and picture rail runs */
-  g.add(box(0.22, 0.5, len, matTrim, x - side * 0.11, 0.25, zc));
-  g.add(box(0.1, 0.12, len, matTrim, x - side * 0.05, 0.52, zc));
+  g.add(box(0.20, 0.50, len, matTrim, x - side * 0.10, 0.25, zc));
+  g.add(box(0.12, 0.10, len, matTrim, x - side * 0.06, 0.53, zc));
   g.add(box(0.14, 0.22, len, matTrim, x - side * 0.07, ROOM.height - 0.5, zc));
   return g;
 }
@@ -403,8 +517,7 @@ function buildPanel(matTrim, matWall, side, z, seed) {
   const g = new THREE.Group();
   const x = side * (ROOM.halfW - 0.08);
   const pw = ROOM.panelW, ph = ROOM.panelH, cy = ROOM.panelCY;
-  const front = ROOM.wallX;
-  const depth = x - front; /* how far the recess front stands off the painting plane */
+  const front = side * (ROOM.halfW - 0.13);
 
   /* back plane with baked picture light + cast shadow */
   const backTex = canvasTexture(panelBackCanvas(512, 640, seed));
@@ -419,46 +532,68 @@ function buildPanel(matTrim, matWall, side, z, seed) {
   /* recess reveal frames (four boards with a window cut out) */
   const surround = new THREE.Group();
   const t = 0.34;
-  const ox = side * (depth);
   surround.position.set(x, cy, z);
-  const mk = (w, h, px, py) => {
-    const m = box(0.16, h, w, matTrim, 0, 0, 0);
-    m.scale.set(1, 1, 1);
-    m.position.set(ox, py, px);
-    m.geometry = new THREE.BoxGeometry(0.16, h, w);
-    return m;
-  };
+  const mk = (w, h, px, py) => box(0.16, h, w, matTrim, 0, py, px);
   surround.add(mk(pw + t * 2, t, 0, (ph + t) / 2));
   surround.add(mk(pw + t * 2, t, 0, -(ph + t) / 2));
   surround.add(mk(t, ph, (pw + t) / 2, 0));
   surround.add(mk(t, ph, -(pw + t) / 2, 0));
   /* shadow line bead just inside the reveal */
   g.add(surround);
+  /* the mihrab band: a carved horseshoe framing the whole recess, resting cleanly
+     on top of the skirting and standing proud of the surround */
+  const band = new THREE.Mesh(archBandGeo(pw / 2 + 0.12, 1.94, 0.08, 0.20, 0.08), matTrim);
+  band.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+  band.position.set(side * (ROOM.halfW - 0.11), 0.50, z);
+  g.add(band);
   return g;
 }
 
-function buildEndWalls(matWall, matTrim) {
+function buildEndWalls(matWall, matTrim, hasFrontWindow) {
   const g = new THREE.Group();
   const len = ROOM.halfW * 2;
-  /* entrance wall with a tall portal opening */
+  /* entrance wall, cut by a real horseshoe portal (+ rectangular clerestory window above) */
   const zf = ROOM.zFront;
-  const openW = 4.6, openH = 5.2;
-  g.add(box(len, ROOM.height, 0.5, matWall, 0, ROOM.height / 2, zf + 0.25));
-  /* portal: reveal jambs + lintel in front of the wall, dark passage beyond */
-  g.add(box(openW + 1.1, 0.42, 0.34, matTrim, 0, openH + 0.2, zf - 0.17));
-  g.add(box(0.44, openH, 0.34, matTrim, -(openW / 2 + 0.22), openH / 2, zf - 0.17));
-  g.add(box(0.44, openH, 0.34, matTrim, (openW / 2 + 0.22), openH / 2, zf - 0.17));
-  g.add(box(0.7, 0.5, 0.4, matTrim, 0, openH + 0.62, zf - 0.2));
+  const openW = 4.6, spring = 3.1;
+  const s = new THREE.Shape();
+  s.moveTo(-ROOM.halfW, 0); s.lineTo(ROOM.halfW, 0);
+  s.lineTo(ROOM.halfW, ROOM.height); s.lineTo(-ROOM.halfW, ROOM.height);
+  s.closePath();
+  const hole = new THREE.Path();
+  const hp = horseshoePts(openW / 2, spring, 0.08, 40);
+  hole.moveTo(hp[0][0], hp[0][1]);
+  for (let i = 1; i < hp.length; i++) hole.lineTo(hp[i][0], hp[i][1]);
+  hole.closePath();
+  s.holes.push(hole);
+  if (hasFrontWindow !== false) {
+    const wh = new THREE.Path();
+    const hw = CLERESTORY.w / 2, y0 = CLERESTORY.frontCy - CLERESTORY.frontH / 2, y1 = CLERESTORY.frontCy + CLERESTORY.frontH / 2;
+    wh.moveTo(-hw, y0); wh.lineTo(-hw, y1); wh.lineTo(hw, y1); wh.lineTo(hw, y0);
+    wh.closePath();
+    s.holes.push(wh);
+  }
+  const portalGeo = new THREE.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: false });
+  wallGeoUV(portalGeo);
+  const portal = new THREE.Mesh(portalGeo, matWall);
+  portal.position.set(0, 0, zf);
+  portal.receiveShadow = true;
+  g.add(portal);
+  /* the carved band round the opening, standing proud into the room, and a
+     keystone at the crown where the two curves would meet */
+  const band = new THREE.Mesh(archBandGeo(openW / 2 + 0.08, spring, 0.08, 0.36, 0.14), matTrim);
+  band.position.set(0, 0, zf - 0.14);
+  g.add(band);
+  g.add(box(0.5, 0.6, 0.32, matTrim, 0, spring + openW / 2 * 1.08 + 0.14, zf - 0.12));
   /* passage beyond the portal, softly lit */
-  const passageMat = new THREE.MeshStandardMaterial({ color: 0x2a2620, roughness: 0.95, emissive: 0x3a2f22, emissiveIntensity: 0.55 });
-  g.add(box(openW, openH, 0.2, passageMat, 0, openH / 2, zf + 1.6));
-  g.add(box(0.3, openH, 2.2, matWall, -openW / 2, openH / 2, zf + 1.1));
-  g.add(box(0.3, openH, 2.2, matWall, openW / 2, openH / 2, zf + 1.1));
+  const passageMat = new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 0.95, emissive: 0x3a2a18, emissiveIntensity: 0.55 });
+  g.add(box(openW, spring + openW / 2 * 1.16, 0.2, passageMat, 0, (spring + openW / 2 * 1.16) / 2, zf + 1.6));
+  g.add(box(0.3, spring + 2, 2.2, matWall, -openW / 2, (spring + 2) / 2, zf + 1.1));
+  g.add(box(0.3, spring + 2, 2.2, matWall, openW / 2, (spring + 2) / 2, zf + 1.1));
 
   /* far wall with a central monumental painting panel */
   const zb = ROOM.zBack;
   g.add(box(len, ROOM.height, 0.5, matWall, 0, ROOM.height / 2, zb - 0.25));
-  g.add(box(len - 1.0, 0.5, 0.3, matTrim, 0, 0.25, zb + 0.16));
+  g.add(box(len - 0.41, 0.5, 0.3, matTrim, 0, 0.25, zb + 0.16));
   g.add(box(len, 0.6, 0.34, matTrim, 0, ROOM.height - 0.7, zb + 0.17));
   /* pilasters on the end wall */
   for (const px of [-6.4, -3.6, 3.6, 6.4]) {
@@ -473,47 +608,465 @@ function buildEndWalls(matWall, matTrim) {
   return g;
 }
 
+/* ── the carved ceiling, cut from a real lattice ──────────────────────────
+   patterns.js holds six moucharabieh families, each built the way the
+   craftsman builds it: draw a polygon, draw the same polygon turned on its own
+   centre, and let the crossings be the pattern. The screen here is that net
+   extruded rather than a motif punched into a plate, and three things about it
+   follow from the geometry instead of from taste.
+
+   A band is one strap from wall to wall, not a dozen pieces set end to end.
+   Where two collinear straps meet their top faces coincide exactly, and the
+   depth buffer has no answer for that — it shimmers along the seam for the
+   whole length of the band. So the cut segments are grouped by the infinite
+   line they lie on and unioned before anything is built.
+
+   Where two straps cross they are never at the same height. The level a strap
+   sits at is its family, plus which construction inside that family it is —
+   the rising diagonal or the falling one, the upright square or the turned —
+   plus, for a repeated motif, the parity of the cell it was stamped from. Six
+   levels, every pair of tops and bottoms at least two centimetres apart. Two
+   straps of one level can then only be copies of one construction lying
+   parallel, and parallel straps do not cross.
+
+   Edges are straps of plaster, so a closed outline — a star, a lozenge, a
+   seal — stays a ring with the recess visible through it, and its corners are
+   mitred by running the two offset outlines round, because a butt joint at
+   every point of a sixteen-cornered star leaves a notch as wide as the strap. */
+
+/* metres handed to one pixel of the craftsman's cell, so each family keeps the
+   density the site draws it at: khatam lands at 2.5 m, the sixteen-petal
+   rosette at 2.9 */
+const CEIL_SCALE = 0.026;
+const CEIL_ID = (window.location.search.match(/[?&]ceil=([\w-]+)/) || [])[1] || 'shabaka';
+
+/* how far a strap may run past the last opening, to disappear under the margin
+   plaster rather than stop short of the wall behind it */
+const CEIL_PAD = 0.4;
+
+/** The carved field, cut to a whole number of cells: the plaster takes what is
+ *  left, so the border is a motif edge on all four sides instead of a motif
+ *  sliced in half on two of them. Returns the field and the unit it is tiled
+ *  with, which buildCeiling needs to set its own margin from. */
+function ceilField(patId, maxW, maxL) {
+  const pat = window.PATTERNS.byId(patId);
+  const C = Math.round(pat.cell * CEIL_SCALE * 1000) / 1000;
+  const u = pat.draw(C);
+  const ni = Math.max(1, Math.floor((maxW + 2 * CEIL_PAD) / u.w));
+  const nj = Math.max(1, Math.floor((maxL + 2 * CEIL_PAD) / u.h));
+  return { u, fw: ni * u.w - 2 * CEIL_PAD, fl: nj * u.h - 2 * CEIL_PAD };
+}
+
+/* The web at the crown, the construction lines cut back under it, the ties and
+   seals raised proud of both — and the over-and-under of a woven net inside
+   each of those, so [top, bottom] of every pair differs from every other. A
+   slab 0.16 deep, one step of 0.03 between the six: at that pitch every face in
+   the ceiling is at least a centimetre from every face it could ever meet, and
+   a strap half as wide as it is thick still reads as carved plaster. */
+const PLANE = [
+  [0.190, 0.030], [0.160, 0.000],
+  [0.130, -0.030], [0.100, -0.060],
+  [0.070, -0.090], [0.040, -0.120]
+];
+
+/* half the strap's width, per family, as a share of the cell. The bands of a
+   45° net stand a cell over two root-two apart, so a family at a tenth of the
+   cell covers under a third of the plane and the two of them crossed leave the
+   lozenge of recess open in the middle — which is the whole point of a screen.
+   The motifs are the second and third constructions, cut narrower so the small
+   square inside a stepped lozenge does not fill the lozenge. */
+const STRAP_W = [0.052, 0.034, 0.026];
+
+/* The gauge for the ground. Sebka and shubbak are line interlaces: their motifs
+   are drawn to cross one another, so at the width a khatam ceiling can carry
+   every strap touches its neighbour and the whole net fuses into one flat
+   surface with pinholes for recess. They are cut narrower, and a thin strap is
+   shallow too — a rib six centimetres wide cannot be sixteen deep. The rest of
+   the grounds stand at full gauge, where the relief reads from the floor.
+   The same rule takes the twelve-point star and the banded star: a point is
+   only a point if the plaster of the two edges that make it leaves a channel
+   between them, and at the notch depth these two are cut to, the full gauge
+   strap fills its own point and the star comes back as a disc. Hazb needs no
+   such care — its octagons meet flat on flat, so the strap has the whole edge
+   to itself. The measured web is cut hardest of all, to the three per cent of
+   the cell the panel's own straps actually are: at the gauge a khatam ceiling
+   carries, its twelve tangent lines would fuse into one flat slab and the star
+   would vanish. */
+const GAUGE = { sebka: 0.45, shubbak: 0.62, rosette12: 0.8,
+  khatam12: 0.55, itidal: 0.55, mubakkar: 0.8, shabaka: 0.29 };
+
+/* the plaster's grain falls once per this many metres */
+const GRAIN = 1.62;
+
+/** Which way a strap runs, folded flat so a line and its reverse are one:
+ *  anything within 22.5° of vertical passes under everything else, which is
+ *  what makes a net at forty-five degrees read as woven rather than as grid. */
+function strand(dx, dz) {
+  let th = Math.atan2(dz, dx) * 180 / Math.PI;
+  if (th < 0) th += 180;
+  return th >= 67.5 && th < 157.5 ? 1 : 0;
+}
+
+/** A face: four corners in cyclic order and the normal they are lit by. The
+ *  winding is whatever turns that normal outward, so the builder never has to
+ *  reason about which way round a given polygon came out of patterns.js. UVs
+ *  come from the plan, which lays the grain once per GRAIN metres across the
+ *  whole ceiling and lets a reveal take one tone down its height rather than a
+ *  smeared streak. */
+function face(P, N, U, q, n) {
+  const e1 = [q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]];
+  const e2 = [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]];
+  const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2],
+    e1[0] * e2[1] - e1[1] * e2[0]];
+  const o = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] < 0
+    ? [q[0], q[3], q[2], q[1]] : q;
+  const tri = (a, b, c) => {
+    for (const v of [a, b, c]) {
+      P.push(v[0], v[1], v[2]);
+      N.push(n[0], n[1], n[2]);
+      U.push(v[0] / GRAIN, v[2] / GRAIN);
+    }
+  };
+  tri(o[0], o[1], o[2]);
+  tri(o[0], o[2], o[3]);
+}
+
+/** One straight strap of plaster, `s` half as wide as it is tall, running from
+ *  A to B between the two heights. Both ends are capped: a strap does stop in
+ *  open field where it meets a motif, and the caps it hides inside its
+ *  neighbours are interior faces that cost nothing to draw. */
+function strapBox(P, N, U, ax, az, bx, bz, s, y0, y1) {
+  const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+  if (L < 1e-4) return;
+  const nx = -dz / L * s, nz = dx / L * s;
+  const lo = (px, pz) => [px, y0, pz], hi = (px, pz) => [px, y1, pz];
+  const l0 = [ax + nx, az + nz], r0 = [ax - nx, az - nz];
+  const l1 = [bx + nx, bz + nz], r1 = [bx - nx, bz - nz];
+  const ux = -dz / L, uz = dx / L;
+  face(P, N, U, [hi(l0[0], l0[1]), hi(l1[0], l1[1]), hi(r1[0], r1[1]), hi(r0[0], r0[1])], [0, 1, 0]);
+  face(P, N, U, [lo(l0[0], l0[1]), lo(r0[0], r0[1]), lo(r1[0], r1[1]), lo(l1[0], l1[1])], [0, -1, 0]);
+  face(P, N, U, [lo(l0[0], l0[1]), lo(l1[0], l1[1]), hi(l1[0], l1[1]), hi(l0[0], l0[1])], [ux, 0, uz]);
+  face(P, N, U, [lo(r0[0], r0[1]), lo(r1[0], r1[1]), hi(r1[0], r1[1]), hi(r0[0], r0[1])], [-ux, 0, -uz]);
+  face(P, N, U, [lo(l0[0], l0[1]), lo(r0[0], r0[1]), hi(r0[0], r0[1]), hi(l0[0], l0[1])], [-dx / L, 0, -dz / L]);
+  face(P, N, U, [lo(l1[0], l1[1]), lo(r1[0], r1[1]), hi(r1[0], r1[1]), hi(l1[0], l1[1])], [dx / L, 0, dz / L]);
+}
+
+/** A closed outline as a ring of plaster: the loop offset by ±s at every edge,
+ *  the two outlines meeting at mitre points on the corners, then lofted
+ *  between the heights. Whichever side grows the polygon is the outside. */
+function strapRing(P, N, U, pts, ox, oz, s, y0, y1) {
+  const n = pts.length;
+  const cen = [0, 0];
+  pts.forEach(p => { cen[0] += p[0] / n; cen[1] += p[1] / n; });
+  const ed = pts.map((p, i) => {
+    const q = pts[(i + 1) % n];
+    const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz) || 1;
+    /* the face normal that points away from the middle of the motif */
+    let ux = -dz / L, uz = dx / L;
+    const mx = (p[0] + q[0]) / 2 - cen[0], mz = (p[1] + q[1]) / 2 - cen[1];
+    if (ux * mx + uz * mz < 0) { ux = -ux; uz = -uz; }
+    return { p, dx: dx / L, dz: dz / L, ux, uz };
+  });
+  /* the offset line of edge i on side k, then the mitre where two of them meet */
+  const outline = (k) => ed.map((e, i) => {
+    const a = ed[(i + n - 1) % n];
+    const pa = [a.p[0] + k * s * a.ux, a.p[1] + k * s * a.uz];
+    const pb = [e.p[0] + k * s * e.ux, e.p[1] + k * s * e.uz];
+    const den = a.dx * e.dz - a.dz * e.dx;
+    if (Math.abs(den) < 1e-6) return [pb[0] + ox, pb[1] + oz];
+    const t = ((pb[0] - pa[0]) * e.dz - (pb[1] - pa[1]) * e.dx) / den;
+    return [pa[0] + t * a.dx + ox, pa[1] + t * a.dz + oz];
+  });
+  const side = (o) => {
+    let A = 0;
+    for (let i = 0; i < n; i++) { const p = o[i], q = o[(i + 1) % n]; A += p[0] * q[1] - q[0] * p[1]; }
+    return A / 2;
+  };
+  let out = outline(1), inn = outline(-1);
+  if (Math.abs(side(out)) < Math.abs(side(inn))) { const t = out; out = inn; inn = t; }
+  const UP = [0, 1, 0], DN = [0, -1, 0];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, e = ed[i];
+    const oA = out[i], oB = out[j], iA = inn[i], iB = inn[j];
+    face(P, N, U, [[oA[0], y1, oA[1]], [oB[0], y1, oB[1]], [iB[0], y1, iB[1]], [iA[0], y1, iA[1]]], UP);
+    face(P, N, U, [[oA[0], y0, oA[1]], [iA[0], y0, iA[1]], [iB[0], y0, iB[1]], [oB[0], y0, oB[1]]], DN);
+    face(P, N, U, [[oA[0], y0, oA[1]], [oB[0], y0, oB[1]], [oB[0], y1, oB[1]], [oA[0], y1, oA[1]]], [e.ux, 0, e.uz]);
+    face(P, N, U, [[iA[0], y0, iA[1]], [iB[0], y0, iB[1]], [iB[0], y1, iB[1]], [iA[0], y1, iA[1]]], [-e.ux, 0, -e.uz]);
+  }
+}
+
+/** The part of AB inside the rect, or nothing at all. */
+function clipSeg(ax, az, bx, bz, x0, x1, z0, z1) {
+  const dx = bx - ax, dz = bz - az;
+  const p = [-dx, dx, -dz, dz];
+  const q = [ax - x0, x1 - ax, az - z0, z1 - az];
+  let t0 = 0, t1 = 1;
+  for (let k = 0; k < 4; k++) {
+    if (Math.abs(p[k]) < 1e-12) { if (q[k] < 0) return null; continue; }
+    const t = q[k] / p[k];
+    if (p[k] < 0) { if (t > t1) return null; if (t > t0) t0 = t; }
+    else { if (t < t0) return null; if (t < t1) t1 = t; }
+  }
+  return [ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1];
+}
+
+/**
+ * The screen: `patId`'s lattice tiled across a field FW by FL metres and
+ * extruded, in one geometry whose origin is the middle of the field. Everything
+ * at one height goes into one mesh, so the ceiling is a single draw call the
+ * sun can cast through.
+ */
+function latticeGeo(patId, FW, FL) {
+  const pat = window.PATTERNS.byId(patId);
+  const C = Math.round(pat.cell * CEIL_SCALE * 1000) / 1000;
+  const G = GAUGE[pat.id] || 1;
+  const u = pat.draw(C);
+  /* the strap's full half-width, and the pair of heights a plane sits between,
+     both cut to the gauge of the ground */
+  const strapW = (fam) => STRAP_W[Math.min(fam, 2)] * C * G;
+  const hx = FW / 2, hz = FL / 2;
+  /* the field's border is the margin plaster, so a strap may run a little past
+     the last opening rather than stop short of the wall behind it */
+  const PAD = CEIL_PAD, x0 = -hx - PAD, x1 = hx + PAD, z0 = -hz - PAD, z1 = hz + PAD;
+
+  /* A polygon's own edges share their end vertices with each other and with
+     nothing else, so within a family a closed outline has two edges at every
+     vertex while a band, cut off by the cell's rim, keeps a loose end. */
+  const at = new Map();
+  const link = (v, fam, k) => {
+    const key = fam + '|' + v;
+    let l = at.get(key);
+    if (!l) at.set(key, l = []);
+    l.push(k);
+  };
+  u.edges.forEach(([a, b, f], k) => { link(a, f, k); link(b, f, k); });
+
+  /* Two constructions meet at a vertex and only one of them is a strap that
+     turns there. A polygon's corner has exactly one other edge of its family
+     to carry on through; a crossing in a band net has the straight continuation
+     plus the other family's two, and a chain that arrives at one of those stops
+     — the line-union below welds the pieces into the long strap anyway, which
+     is what the net is, while a polygon walks on until it shuts. */
+  const done = new Array(u.edges.length).fill(false);
+  const isOpen = new Set();
+  const rings = [], lines = new Map();
+  const ord = new Map(), next = {};
+  u.edges.forEach(([a0, b0, fam], k0) => {
+    if (done[k0]) return;
+    done[k0] = true;
+    const chain = [k0], list = [a0, b0];
+    let closed = false;
+    for (let dir = 0; dir < 2 && !closed; dir++) {
+      let v = dir ? b0 : a0;
+      const stop = dir ? a0 : b0;
+      for (;;) {
+        const left = (at.get(fam + '|' + v) || []).filter(k => !done[k]);
+        if (!left.length || (left.length > 1 && v !== stop)) break;
+        const nx = left[0];
+        done[nx] = true; chain.push(nx);
+        const e = u.edges[nx];
+        const w = e[0] === v ? e[1] : e[0];
+        if (dir) list.push(w); else list.unshift(w);
+        v = w;
+        if (v === stop) { closed = true; break; }
+      }
+    }
+    if (!closed) { chain.forEach(k => isOpen.add(k)); return; }
+    /* translated copies of one polygon are one construction; the same polygon
+       turned on its centre is the next one, and the two must not share a level */
+    const first = u.pts[list[0]];
+    const sig = list.map(vi => {
+      const p = u.pts[vi];
+      return Math.round((p[0] - first[0]) * 1e3) + ',' + Math.round((p[1] - first[1]) * 1e3);
+    }).join(' ');
+    const key = fam + '|' + sig;
+    if (!ord.has(key)) {
+      next[fam] = next[fam] || 0;
+      ord.set(key, next[fam]++);
+    }
+    rings.push({ fam, ord: ord.get(key), pts: list.slice(0, -1).map(vi => u.pts[vi]) });
+  });
+
+  const P = [], N = [], U = [];
+  const plane = (slot) => { const p = PLANE[Math.min(slot, 5)]; return [p[0] * G, p[1] * G]; };
+  /* one stamp of the unit per cell, the cells reaching one past the field on
+     every side so a motif centred outside still arrives complete inside it */
+  const ni = Math.round((FW + 2 * PAD) / u.w), nj = Math.round((FL + 2 * PAD) / u.h);
+  const mid = rings.map(R => {
+    const w = strapW(R.fam);
+    const mx = R.pts.reduce((s, p) => s + p[0], 0) / R.pts.length;
+    const mz = R.pts.reduce((s, p) => s + p[1], 0) / R.pts.length;
+    const rad = R.pts.reduce((s, p) => Math.max(s, Math.hypot(p[0] - mx, p[1] - mz)), 0) + w;
+    return [mx, mz, rad];
+  });
+  const stamp = (i, j) => [x0 + i * u.w, z0 + j * u.h];
+  for (let j = 0; j < nj; j++) {
+    for (let i = 0; i < ni; i++) {
+      const [ox, oz] = stamp(i, j);
+      for (let r = 0; r < rings.length; r++) {
+        /* a motif is one piece, so it is kept whole or left out entirely: a
+           clipped star at the wall would end in the open room rather than in
+           the cornice */
+        if (Math.abs(mid[r][0] + ox) + mid[r][2] > hx + PAD ||
+          Math.abs(mid[r][1] + oz) + mid[r][2] > hz + PAD) continue;
+        const R = rings[r], w = strapW(R.fam);
+        const tb = plane(Math.min(R.fam, 2) * 2 + (R.ord + i + j) % 2);
+        strapRing(P, N, U, R.pts, ox, oz, w, tb[1], tb[0]);
+      }
+    }
+  }
+
+  /* Every cut of an open edge lands on one infinite line, and the line is the
+     strap: keyed by family, direction and distance from the origin, so the
+     copies from all the cells union into one run instead of meeting end to
+     end. Rounded, because the same line reached from two cells differs in the
+     fourteenth decimal and would otherwise be two lines. */
+  for (let j = 0; j < nj; j++) {
+    for (let i = 0; i < ni; i++) {
+      const [ox, oz] = stamp(i, j);
+      u.edges.forEach(([a, b, f], k) => {
+        if (!isOpen.has(k)) return;
+        const A = u.pts[a], B = u.pts[b];
+        const c = clipSeg(A[0] + ox, A[1] + oz, B[0] + ox, B[1] + oz, x0, x1, z0, z1);
+        if (!c) return;
+        const dx = c[2] - c[0], dz = c[3] - c[1], L = Math.hypot(dx, dz);
+        if (L < 1e-4) return;
+        let ux = dx / L, uz = dz / L;
+        if (uz < -1e-9 || (Math.abs(uz) < 1e-9 && ux < 0)) { ux = -ux; uz = -uz; }
+        const cc = ux * c[1] - uz * c[0];
+        const key = f + '|' + Math.round(ux * 1e4) + ',' + Math.round(uz * 1e4) +
+          '|' + Math.round(cc * 1e3);
+        let grp = lines.get(key);
+        if (!grp) lines.set(key, grp = { fam: f, ux, uz, cc, iv: [] });
+        const t = (px, pz) => ux * px + uz * pz;
+        grp.iv.push([Math.min(t(c[0], c[1]), t(c[2], c[3])), Math.max(t(c[0], c[1]), t(c[2], c[3]))]);
+      });
+    }
+  }
+
+  for (const grp of lines.values()) {
+    grp.iv.sort((p, q) => p[0] - q[0]);
+    /* the joint between two collinear straps is two coincident faces, and the
+       depth buffer fights over every pixel of it, so the intervals merge */
+    const run = [];
+    for (const iv of grp.iv) {
+      const last = run[run.length - 1];
+      if (last && iv[0] <= last[1] + 1e-4) last[1] = Math.max(last[1], iv[1]);
+      else run.push([iv[0], iv[1]]);
+    }
+    const tb = plane(grp.fam * 2 + strand(grp.ux, grp.uz));
+    /* a point on the line, at parameter t along it and off it by its intercept */
+    const on = (t) => [grp.ux * t - grp.uz * grp.cc, grp.uz * t + grp.ux * grp.cc];
+    for (const [t0, t1] of run) {
+      const A = on(t0), B = on(t1);
+      strapBox(P, N, U, A[0], A[1], B[0], B[1],
+        strapW(grp.fam), tb[1], tb[0]);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.userData = { tris: P.length / 9, cell: C, unit: u.w + '×' + u.h };
+  return geo;
+}
+
 function buildCeiling(matCeil, matTrim) {
   const g = new THREE.Group();
   const len = ROOM.zFront - ROOM.zBack, zc = (ROOM.zFront + ROOM.zBack) / 2;
   const y = ROOM.height;
-  /* main slab */
-  const slab = box(ROOM.halfW * 2, 0.4, len, matCeil, 0, y + 0.2, zc);
-  g.add(slab);
-  /* coffer grid, leaving a central light slot */
-  const slotW = 2.4;
-  for (let ix = 0; ix < 6; ix++) {
-    const cxs = -6.6 + ix * 2.64;
-    if (Math.abs(cxs) < slotW) continue;
-    for (let iz = 0; iz < 11; iz++) {
-      const cz = ROOM.zFront - 2.6 - iz * 4.8;
-      const beam1 = box(2.4, 0.34, 0.34, matTrim, cxs, y - 0.17, cz - 2.07);
-      const beam2 = box(0.34, 0.34, 4.14, matTrim, cxs - 1.03, y - 0.17, cz);
-      const beam3 = box(0.34, 0.34, 4.14, matTrim, cxs + 1.03, y - 0.17, cz);
-      const beam4 = box(2.4, 0.34, 0.34, matTrim, cxs, y - 0.17, cz + 2.07);
-      g.add(beam1, beam2, beam3, beam4);
-    }
-  }
-  /* skylight slot: a glazed lantern over the central void. Deliberately below
-     the tone-map knee so it blooms as daylight instead of clipping to white. */
-  const skyMat = new THREE.MeshBasicMaterial({ color: 0xc9bda6 });
-  g.add(box(4.0, 0.06, len - 4, skyMat, 0, y - 0.05, zc));
-  const glowMat = new THREE.MeshBasicMaterial({ color: 0xa89d88 });
-  g.add(box(4.6, 0.04, len - 3.6, glowMat, 0, y - 0.12, zc));
-  /* the coda has to reach these two: they are unlit, so the plaster's emissive
-     lift does nothing for them and they would stay grey in a white ceiling */
+  const RISE = 0.62, MARGIN_MIN = 0.62;
+  /* the field is a whole number of cells inside the least plaster, so what is
+     left over becomes the margin and the border reads the same on all four
+     sides */
+  const field = ceilField(CEIL_ID, ROOM.halfW * 2 - 2 * MARGIN_MIN, len - 2 * MARGIN_MIN);
+  const fw = field.fw, fl = field.fl;
+  const mgX = (ROOM.halfW * 2 - fw) / 2, mgZ = (len - fl) / 2;
+
+  /* The light box's lid. box() never casts, and the sun is above all of
+     this, so raising the slab costs no daylight. */
+  g.add(box(ROOM.halfW * 2, 0.4, len, matCeil, 0, y + RISE + 0.4, zc));
+
+  /* The recess behind the carving. Two plates: the dark one spans the room and
+     is what the plaster margin reads against, and the lit one is the daylight
+     panel the screen is cut out of.
+
+     The lit panel is the field's whole-cell extent, not the field plus an
+     arbitrary pad. The lattice is laid from the far edge of the pad, so a
+     panel sized to the field alone ends half a pad inside the grid it is
+     supposed to sit behind and the last row of openings goes dark. */
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0x3a352d });
+  g.add(box(ROOM.halfW * 2, 0.06, len, skyMat, 0, y + RISE - 0.04, zc));
+  /* driven past the bloom threshold on purpose: the panel is the sun, and a
+     sun that does not bloom is a grey card. The grade pass and the vignette
+     hold the rest of the room down so this is the brightest thing in frame. */
+  const glowMat = new THREE.MeshBasicMaterial({ color: 0xb89a6c });
+  g.add(box(fw + 2 * CEIL_PAD, 0.04, fl + 2 * CEIL_PAD, glowMat, 0, y + RISE - 0.12, zc));
+  /* the coda has to reach these: they are unlit, so the plaster's emissive
+     lift does nothing for them and they would stay dark in a white ceiling */
   g.userData.lantern = [skyMat, glowMat];
-  /* lantern curbs, then glazing bars on the coffer bay spacing */
-  for (const s of [-1, 1]) g.add(box(0.26, 0.3, len - 3.4, matTrim, s * 2.25, y - 0.15, zc));
-  for (let iz = 0; iz < 12; iz++) {
-    g.add(box(4.7, 0.2, 0.24, matTrim, 0, y - 0.16, ROOM.zFront - 0.2 - iz * 4.5));
+
+  /* The screen, in one geometry: the field's lattice extruded, so the carved
+     plane is a single draw call the sun casts through and no joint inside it
+     has two faces at the same depth. The grain is a plan map, which wants the
+     plaster to tile rather than run out at its edge. */
+  /* The screen is the old Moroccan moucharabieh lattice from the supplied
+     drawing, carved in white plaster as four stepped layers: the face nearest
+     the visitor is the narrowest strap and each layer behind it is wider, so the
+     relief reads as a bevelled, chiselled net that parallaxes as you walk. A
+     shared normal map rounds the arrises; the higher the layer, the darker its
+     tint, which stands in for the occlusion inside the cut. */
+  const TILE = 3.4;   /* metres per 4x4 star repeat */
+  const lw = fw + 2 * CEIL_PAD, ll = fl + 2 * CEIL_PAD;
+  const tl = new THREE.TextureLoader();
+  const mkTex = (src, srgb) => {
+    const t = tl.load(src);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.repeat.set(lw / TILE, ll / TILE);
+    t.offset.set(0.5, 0.5);
+    return t;
+  };
+  const nTex = mkTex('images/ceiling_n.png', false);
+  const tints = [0xd9d3c6, 0xc2baa8, 0xa89f8a, 0x8c836f];
+  const latticeLayers = [];
+  for (let k = 0; k < 4; k++) {
+    const m = new THREE.MeshStandardMaterial({
+      map: mkTex('images/ceiling_w' + k + '.png', true), normalMap: nTex,
+      normalScale: new THREE.Vector2(0.9, 0.9), alphaTest: 0.45, side: THREE.DoubleSide,
+      color: tints[k], roughness: 0.82, metalness: 0,
+      emissive: 0xe9dcc0, emissiveIntensity: 0.07 - k * 0.015
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(lw, ll), m);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(0, y + 0.0 + k * 0.024, zc);
+    mesh.castShadow = k === 0;
+    g.add(mesh);
+    latticeLayers.push(m);
   }
+  g.userData.latticeMat = latticeLayers[0];
+
+  /* the margin between the field and the walls, closed with plain plaster: it
+     stands proud of the tallest strap and drops below the deepest one, so the
+     straps that run past the field to reach it end inside the cornice instead of
+     in the open room. The side runs take the corners; the end runs stop short of
+     them, and all four are measured from the middle of the room, not from zero */
+  for (const s of [-1, 1])
+    g.add(box(mgX, 0.62, len, matCeil, s * (ROOM.halfW - mgX / 2), y + 0.10, zc));
+  for (const s of [-1, 1])
+    g.add(box(fw - 0.01, 0.62, mgZ, matCeil, 0, y + 0.10, zc + s * (len / 2 - mgZ / 2)));
+
   /* cove strip around the room */
-  g.add(box(ROOM.halfW * 2, 0.42, 0.42, matTrim, 0, y - 0.2, ROOM.zFront - 0.6));
-  g.add(box(ROOM.halfW * 2, 0.42, 0.42, matTrim, 0, y - 0.2, ROOM.zBack + 0.6));
+  g.add(box(ROOM.halfW * 2 - 1.63, 0.42, 0.42, matTrim, 0, y - 0.2, ROOM.zFront - 0.6));
+  g.add(box(ROOM.halfW * 2 - 1.63, 0.42, 0.42, matTrim, 0, y - 0.2, ROOM.zBack + 0.6));
   for (const s of [-1, 1]) g.add(box(0.42, 0.42, len, matTrim, s * (ROOM.halfW - 0.6), y - 0.2, zc));
   return g;
 }
+
+/* -------------------------------------------------------------- sculpture */
+
 
 /* -------------------------------------------------------------- sculpture */
 
@@ -554,11 +1107,15 @@ function buildUrn(mat, o) {
   }
 
   if (o.lid !== false) {
+    /* the conical lid of a tagine, thrown tall, finished with a pinch knob:
+       the gallery's freestanding pieces are the cookware a riad actually
+       keeps, and a cone is the one silhouette a lathe profile nails */
     const lid = [
-      P(0, 0.945), P(0.14, 0.945), P(0.132, 0.965), P(0.098, 0.99),
-      P(0.062, 1.012), P(0.04, 1.03), P(0.03, 1.055), P(0.036, 1.075),
-      P(0.024, 1.085), P(0.022, 1.115), P(0.032, 1.135), P(0.026, 1.15),
-      P(0, 1.158)
+      P(0, 0.945), P(0.15, 0.945), P(0.148, 0.972), P(0.112, 0.995),
+      P(0.104, 1.06), P(0.088, 1.24), P(0.068, 1.42), P(0.052, 1.545),
+      P(0.058, 1.575), P(0.044, 1.6), P(0.046, 1.66), P(0.062, 1.7),
+      P(0.05, 1.73), P(0.03, 1.745), P(0.028, 1.8), P(0.04, 1.835),
+      P(0.03, 1.86), P(0, 1.87)
     ];
     add(new THREE.Mesh(new THREE.LatheGeometry(lid, 40), mat));
   }
@@ -888,46 +1445,573 @@ function lightPoolTexture() {
   return _poolTex;
 }
 
-/* Built in the picture's own space: +z leaves the wall, the tube runs along the
-   frame's width. The painting group already carries the wall rotation, so
-   rotating this one too would send the arm sideways along the plaster. */
+/* ----------------------------------- Moroccan pierced-brass fanous lamps */
+
+let _piercedTex = null;
+function piercedBrassTexture() {
+  if (_piercedTex) return _piercedTex;
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, S, S);
+  g.addColorStop(0, '#b58d42'); g.addColorStop(0.5, '#8f6b2c'); g.addColorStop(1, '#6e501e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+
+  /* punch 8-point khatam star & pinprick filigree holes so inner amber light shines through */
+  ctx.globalCompositeOperation = 'destination-out';
+  const punchStar = (cx, cy, r) => {
+    for (const rot of [0, Math.PI / 4]) {
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = rot + k * Math.PI / 2 + Math.PI / 4;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+  };
+  const cols = 4, rows = 3;
+  for (let iy = 0; iy < rows; iy++) {
+    for (let ix = 0; ix < cols; ix++) {
+      const cx = (ix + 0.5) * (S / cols), cy = (iy + 0.5) * (S / rows);
+      punchStar(cx, cy, S * 0.058);
+      for (let p = 0; p < 8; p++) {
+        const a = p * Math.PI / 4;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * S * 0.088, cy + Math.sin(a) * S * 0.088, 2.8, 0, 7);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  _piercedTex = canvasTexture(c, { wrap: THREE.RepeatWrapping });
+  return _piercedTex;
+}
+
+let _piercedMat = null;
+function getPiercedBrassMat() {
+  if (_piercedMat) return _piercedMat;
+  _piercedMat = new THREE.MeshStandardMaterial({
+    map: piercedBrassTexture(), alphaTest: 0.45, side: THREE.DoubleSide,
+    color: 0xd4aa58, metalness: 0.92, roughness: 0.30, envMapIntensity: 1.2
+  });
+  return _piercedMat;
+}
+
+/* Builds one suspended octagonal Moroccan pierced-brass fanous lantern of scale `s`
+   with its top suspension ring at local y = 0 and hanging down along -y. */
+function buildFanousUnit(matBrass, matBrassHot, s) {
+  const g = new THREE.Group();
+  const pMat = getPiercedBrassMat();
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffd68a });
+
+  /* top suspension ring + scalloped conical dome cap */
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.032 * s, 0.006 * s, 6, 14), matBrass);
+  ring.position.y = -0.025 * s;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * s, 0.068 * s, 0.07 * s, 8), matBrass);
+  neck.position.y = -0.08 * s;
+  const dome = new THREE.Mesh(new THREE.ConeGeometry(0.165 * s, 0.16 * s, 8, 1, true), pMat);
+  dome.position.y = -0.18 * s;
+  const cornice = new THREE.Mesh(new THREE.CylinderGeometry(0.172 * s, 0.155 * s, 0.028 * s, 8), matBrass);
+  cornice.position.y = -0.265 * s;
+
+  /* 8-sided pierced-brass filigree drum + warm glowing amber candle core inside */
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.148 * s, 0.118 * s, 0.28 * s, 8, 1, true), pMat);
+  body.position.y = -0.415 * s;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.092 * s, 0.076 * s, 0.22 * s, 10), coreMat);
+  core.position.y = -0.415 * s;
+  const flameHalo = new THREE.Mesh(new THREE.SphereGeometry(0.065 * s, 10, 8), matBrassHot);
+  flameHalo.position.y = -0.41 * s;
+
+  /* tapered lower cup + turned Moroccan teardrop finial */
+  const baseRim = new THREE.Mesh(new THREE.CylinderGeometry(0.126 * s, 0.105 * s, 0.026 * s, 8), matBrass);
+  baseRim.position.y = -0.565 * s;
+  const cup = new THREE.Mesh(new THREE.ConeGeometry(0.105 * s, 0.11 * s, 8), matBrass);
+  cup.rotation.x = Math.PI;
+  cup.position.y = -0.63 * s;
+  const bead = new THREE.Mesh(new THREE.SphereGeometry(0.024 * s, 10, 8), matBrass);
+  bead.position.y = -0.70 * s;
+  const spike = new THREE.Mesh(new THREE.ConeGeometry(0.016 * s, 0.065 * s, 8), matBrass);
+  spike.rotation.x = Math.PI;
+  spike.position.y = -0.74 * s;
+
+  g.add(ring, neck, dome, cornice, body, core, flameHalo, baseRim, cup, bead, spike);
+  return g;
+}
+
+/* Moroccan pierced-brass fanous picture lamp above each artwork (replaces the
+   modern cylindrical bar): carved wall rosette, curved wrought-brass arabesque
+   scroll arm, hanging pierced-brass fanous lantern, and warm filigree light pool. */
 function buildPictureLight(matBrass, matBrassHot, w, topY) {
   const g = new THREE.Group();
-  const arm = 0.22;
-  const len = Math.min(0.9, w * 0.7);
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, arm, 8), matBrass);
-  rod.rotation.x = Math.PI / 2;
-  rod.position.set(0, 0.1, arm / 2);
-  const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, len, 12, 1, true), matBrass);
-  shade.rotation.z = Math.PI / 2;
-  shade.position.set(0, 0.02, arm);
-  const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, len, 12, 1, false), matBrassHot);
-  lip.rotation.z = Math.PI / 2;
-  lip.scale.set(1, 0.22, 1);
-  lip.position.set(0, 0.005, arm);
+
+  /* octagonal carved brass wall medallion */
+  const rosA = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.022, 8), matBrass);
+  rosA.rotation.x = Math.PI / 2;
+  rosA.position.set(0, 0.16, 0.01);
+  const rosB = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.062, 0.032, 8), matBrass);
+  rosB.rotation.x = Math.PI / 2;
+  rosB.position.set(0, 0.16, 0.025);
+  g.add(rosA, rosB);
+
+  /* graceful Moroccan S-scroll wrought-brass bracket arm curving out over the frame */
+  const armCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.16, 0.02),
+    new THREE.Vector3(0, 0.24, 0.11),
+    new THREE.Vector3(0, 0.27, 0.23),
+    new THREE.Vector3(0, 0.22, 0.30)
+  ]);
+  const arm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 18, 0.012, 8, false), matBrass);
+  g.add(arm);
+
+  /* decorative under-scroll arabesque curl */
+  const curlCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.09, 0.02),
+    new THREE.Vector3(0, 0.13, 0.10),
+    new THREE.Vector3(0, 0.21, 0.17),
+    new THREE.Vector3(0, 0.17, 0.12)
+  ]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curlCurve, 14, 0.0075, 6, false), matBrass));
+
+  /* flanking brass arabesque wing scrolls for wider canvases */
+  const wingSpan = Math.min(0.46, w * 0.32);
+  for (const sgn of [-1, 1]) {
+    const wc = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.16, 0.03),
+      new THREE.Vector3(sgn * wingSpan * 0.55, 0.19, 0.09),
+      new THREE.Vector3(sgn * wingSpan, 0.14, 0.13)
+    ]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(wc, 12, 0.007, 6, false), matBrass));
+    /* petite side drop finials on wide frames */
+    const drop = buildFanousUnit(matBrass, matBrassHot, 0.36);
+    drop.position.set(sgn * wingSpan, 0.14, 0.13);
+    g.add(drop);
+  }
+
+  /* central suspended pierced-brass Moroccan fanous lantern */
+  const lantern = buildFanousUnit(matBrass, matBrassHot, 0.62);
+  lantern.position.set(0, 0.22, 0.30);
+  g.add(lantern);
+
   const pool = new THREE.Mesh(
-    new THREE.PlaneGeometry(Math.max(1.6, w * 2.4), 1.75),
+    new THREE.PlaneGeometry(Math.max(1.6, w * 2.4), 1.85),
     new THREE.MeshBasicMaterial({
       map: lightPoolTexture(), transparent: true, blending: THREE.AdditiveBlending,
-      depthWrite: false, side: THREE.DoubleSide
+      depthWrite: false, side: THREE.DoubleSide, opacity: 0.16
     })
   );
   pool.position.set(0, -0.34, 0.13);
   pool.renderOrder = 3;
-  /* the pool hangs in front of the frame, so anything that eats the picture has
-     to eat the pool with it -- handed up rather than hunted for by name */
   g.userData.lightPool = pool;
-  g.userData.lightPool = pool;
-  g.add(rod, shade, lip, pool);
+  g.add(pool);
   g.position.set(0, topY, 0.02);
   return g;
 }
 
+/* Grand suspended Moroccan Thuraya / Fanous chandeliers along the gallery axis
+   + pierced-brass Moroccan mihrab wall sconces along the pilasters. */
+function buildMoroccanGalleryLamps(mats) {
+  const g = new THREE.Group();
+  const pMat = getPiercedBrassMat();
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffd992 });
+
+  /* 1. Four suspended Riad chandeliers along the central axis */
+  for (const cz of [14.5, 2.5, -9.5, -21.0]) {
+    const ch = new THREE.Group();
+    const topY = ROOM.height + 0.02;
+    const dropLen = 1.18;
+    const canopy = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.09, 8), mats.brass);
+    canopy.rotation.x = Math.PI;
+    canopy.position.y = topY - 0.04;
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, dropLen, 8), mats.brass);
+    chain.position.y = topY - dropLen / 2;
+    ch.add(canopy, chain);
+
+    const anchorY = topY - dropLen;
+    /* central royal fanous drum */
+    const mainFanous = buildFanousUnit(mats.brass, mats.brassHot, 1.38);
+    mainFanous.position.y = anchorY;
+    ch.add(mainFanous);
+
+    /* octagonal brass thuraya wheel carrying 6 petite satellite fanous drops */
+    const wheelY = anchorY - 0.36;
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.013, 8, 24), mats.brass);
+    wheel.rotation.x = Math.PI / 2;
+    wheel.position.y = wheelY;
+    ch.add(wheel);
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      const rx = Math.cos(a) * 0.46, rz = Math.sin(a) * 0.46;
+      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.46, 6), mats.brass);
+      spoke.rotation.z = Math.PI / 2;
+      spoke.rotation.y = -a;
+      spoke.position.set(rx * 0.5, wheelY, rz * 0.5);
+      const mini = buildFanousUnit(mats.brass, mats.brassHot, 0.44);
+      mini.position.set(rx, wheelY, rz);
+      ch.add(spoke, mini);
+    }
+
+    const lamp = new THREE.PointLight(0xffbe68, 7.5, 16, 2);
+    lamp.position.set(0, wheelY - 0.15, 0);
+    ch.add(lamp);
+    ch.position.set(0, 0, cz);
+    g.add(ch);
+  }
+
+  /* 2. Pierced-brass Moroccan mihrab wall sconces on alternating pilasters */
+  for (const side of [-1, 1]) {
+    for (const pz of [14, 6, -2, -10, -18]) {
+      const sc = new THREE.Group();
+      const x = side * (ROOM.halfW - 0.20);
+      const backPlate = box(0.025, 0.38, 0.22, mats.brass, 0, 2.74, 0);
+      /* half-octagonal pierced brass sconce shield + conical brass crest */
+      const shield = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.115, 0.088, 0.26, 6, 1, true, 0, Math.PI),
+        pMat
+      );
+      shield.rotation.y = side < 0 ? 0 : Math.PI;
+      shield.position.set(-side * 0.02, 2.74, 0);
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.13, 6, 1, false, 0, Math.PI), mats.brass);
+      crest.rotation.y = side < 0 ? 0 : Math.PI;
+      crest.position.set(-side * 0.02, 2.93, 0);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.12, 6, 1, false, 0, Math.PI), mats.brass);
+      tail.rotation.x = Math.PI;
+      tail.rotation.y = side < 0 ? Math.PI : 0;
+      tail.position.set(-side * 0.02, 2.55, 0);
+      const inner = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), coreMat);
+      inner.position.set(-side * 0.05, 2.74, 0);
+      sc.add(backPlate, shield, crest, tail, inner);
+
+      if (Math.abs(pz) === 6 || pz === -18) {
+        const wl = new THREE.PointLight(0xffb85e, 3.2, 7.5, 2);
+        wl.position.set(-side * 0.22, 2.74, 0);
+        sc.add(wl);
+      }
+      sc.position.set(x, 0, pz);
+      g.add(sc);
+    }
+  }
+  return g;
+}
+
+/* ---------------- High rectangular shubbak windows opposite each artwork */
+
+function exteriorSkyCanvas(W, H) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#ffe8aa');
+  g.addColorStop(0.55, '#ffcc74');
+  g.addColorStop(1, '#f4a24e');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const sg = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.42, W * 0.52);
+  sg.addColorStop(0, 'rgba(255,253,238,1)');
+  sg.addColorStop(0.45, 'rgba(255,232,176,.75)');
+  sg.addColorStop(1, 'rgba(255,180,88,0)');
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+  return c;
+}
+
+function clerestoryLeafTex(colA, colB) {
+  const S = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.beginPath();
+  ctx.moveTo(S * 0.5, S * 0.96);
+  ctx.bezierCurveTo(S * 0.12, S * 0.80, S * 0.10, S * 0.38, S * 0.5, S * 0.04);
+  ctx.bezierCurveTo(S * 0.90, S * 0.38, S * 0.88, S * 0.80, S * 0.5, S * 0.96);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(0, S, S * 0.6, 0);
+  g.addColorStop(0, colA); g.addColorStop(1, colB);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(218,242,152,.5)'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(S * 0.5, S * 0.94); ctx.lineTo(S * 0.5, S * 0.08); ctx.stroke();
+  return canvasTexture(c, {});
+}
+
+function makeCurvedLeafGeo() {
+  const geo = new THREE.PlaneGeometry(1, 1.35, 2, 4);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    pos.setZ(i, Math.abs(x) * 0.22 - Math.pow((y + 0.67) / 1.35, 2) * 0.26);
+  }
+  geo.translate(0, 0.60, 0);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+let _beamTex = null;
+function clerestoryBeamTex() {
+  if (_beamTex) return _beamTex;
+  const W = 192, H = 384;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  /* y=0 is at the high rectangular window, y=H lands softly on the opposite art */
+  for (let y = 0; y < H; y++) {
+    const v = y / (H - 1);
+    const env = Math.sin(Math.min(1, v * 6.0) * Math.PI * 0.5) * (0.92 - 0.58 * v) * Math.sin((1 - v * 0.82) * Math.PI * 0.5);
+    const g = ctx.createLinearGradient(0, y, W, y);
+    g.addColorStop(0, 'rgba(255,204,116,0)');
+    g.addColorStop(0.24, 'rgba(255,212,132,' + (env * 0.032).toFixed(4) + ')');
+    g.addColorStop(0.50, 'rgba(255,228,162,' + (env * 0.062).toFixed(4) + ')');
+    g.addColorStop(0.76, 'rgba(255,212,132,' + (env * 0.032).toFixed(4) + ')');
+    g.addColorStop(1, 'rgba(255,204,116,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y, W, 1);
+  }
+  _beamTex = canvasTexture(c, {});
+  return _beamTex;
+}
+
+let _shubbakLandingTex = null;
+function shubbakLandingTex() {
+  if (_shubbakLandingTex) return _shubbakLandingTex;
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const ctx = c.getContext('2d');
+  /* Warm rectangular sunlight patch landing squarely over the artwork, with
+     soft blurred shubbak grille shadow bars visible on the outer plaster margin */
+  const g = ctx.createRadialGradient(S * 0.5, S * 0.5, S * 0.08, S * 0.5, S * 0.5, S * 0.49);
+  g.addColorStop(0, 'rgba(255,224,158,.055)');
+  g.addColorStop(0.55, 'rgba(255,210,134,.042)');
+  g.addColorStop(0.84, 'rgba(245,188,104,.018)');
+  g.addColorStop(1, 'rgba(220,160,80,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  /* Subtle outer-edge shubbak grille bars (kept clear of the middle 62% so the painting itself isn't striped) */
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 5;
+  for (const f of [0.22, 0.36, 0.64, 0.78]) {
+    ctx.beginPath(); ctx.moveTo(S * f, S * 0.08); ctx.lineTo(S * f, S * 0.22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(S * f, S * 0.78); ctx.lineTo(S * f, S * 0.92); ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  _shubbakLandingTex = canvasTexture(c, {});
+  return _shubbakLandingTex;
+}
+
+/* Builds a normal rectangular clerestory window just under the ceiling height
+   opposite each artwork, fitted with an old turned-wood Moroccan shubbak grille,
+   exterior branches & leaves growing IN from outside through the grille, and
+   warm sunlight beams + SpotLights landing directly on each artwork. */
+function buildClerestoryWindows(paintings, mats, rnd) {
+  const root = new THREE.Group();
+
+  const skyTex = canvasTexture(exteriorSkyCanvas(256, 160), {});
+  const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, color: new THREE.Color(1.38, 1.20, 0.92) });
+  const revealMat = new THREE.MeshStandardMaterial({
+    color: 0xe6d6bc, roughness: 0.88, metalness: 0, emissive: 0x6b4a26, emissiveIntensity: 0.32
+  });
+  const oldWoodMat = new THREE.MeshStandardMaterial({
+    color: 0x3b2414, roughness: 0.84, metalness: 0.06, envMapIntensity: 0.55
+  });
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0x46321e, roughness: 0.92, metalness: 0 });
+  const leafGeo = makeCurvedLeafGeo();
+  const leafMats = [
+    ['#21491b', '#447e34'],
+    ['#2d5d24', '#5d9a3e'],
+    ['#3c702c', '#7eb449'],
+    ['#4a7d30', '#96c656']  /* backlit exterior sun-leaves */
+  ].map(([a, b], idx) => new THREE.MeshStandardMaterial({
+    map: clerestoryLeafTex(a, b), alphaTest: 0.38, side: THREE.DoubleSide,
+    roughness: 0.52, metalness: 0.02,
+    emissive: idx >= 2 ? 0x3d5216 : 0x1b2b0d, emissiveIntensity: 0.36
+  }));
+
+  const beamTex = clerestoryBeamTex();
+  const landTex = shubbakLandingTex();
+
+  paintings.forEach((e, idx) => {
+    const isFront = e.wall === 'F';
+    const W = CLERESTORY.w;
+    const H = isFront ? CLERESTORY.frontH : CLERESTORY.h;
+
+    /* Window position on the exact opposite wall of artwork `e` */
+    let wx, wy, wz, rotY;
+    if (isFront) {
+      wx = 0; wy = CLERESTORY.frontCy; wz = ROOM.zFront;
+      rotY = Math.PI; /* local +z points -Z into the room, -z points +Z outside */
+    } else {
+      const wSide = -e.side; /* opposite wall! */
+      wx = wSide * ROOM.halfW; wy = CLERESTORY.cy; wz = e.z;
+      rotY = wSide < 0 ? Math.PI / 2 : -Math.PI / 2; /* local +z points into the room */
+    }
+
+    const win = new THREE.Group();
+    win.position.set(wx, wy, wz);
+    win.rotation.y = rotY;
+
+    /* 1. Recessed exterior chamber (local z = 0 back to -0.46) + glowing exterior sky */
+    const d = 0.46;
+    win.add(box(W + 0.16, 0.08, d, revealMat, 0, H / 2 + 0.04, -d / 2));
+    win.add(box(W + 0.16, 0.08, d, revealMat, 0, -H / 2 - 0.04, -d / 2));
+    win.add(box(0.08, H + 0.16, d, revealMat, -W / 2 - 0.04, 0, -d / 2));
+    win.add(box(0.08, H + 0.16, d, revealMat, W / 2 + 0.04, 0, -d / 2));
+    const skyPlane = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.08, H + 0.08), skyMat);
+    skyPlane.position.set(0, 0, -0.43);
+    win.add(skyPlane);
+
+    /* 2. Normal rectangular aged cedarwood window casing & weathered sill */
+    const ft = 0.065;
+    win.add(box(W + ft * 2 + 0.08, ft, 0.16, oldWoodMat, 0, H / 2 + ft / 2, 0.02));
+    win.add(box(W + ft * 2 + 0.14, ft * 1.15, 0.22, oldWoodMat, 0, -H / 2 - ft / 2, 0.04)); /* sill */
+    win.add(box(ft, H, 0.15, oldWoodMat, -W / 2 - ft / 2, 0, 0.02));
+    win.add(box(ft, H, 0.15, oldWoodMat, W / 2 + ft / 2, 0, 0.02));
+
+    /* 3. Old Moroccan shubbak window grille (turned wooden spindles + cylindrical/spherical bosses) */
+    const gz = -0.17;
+    const nV = 7, nH = 3;
+    const vPos = [], hPos = [];
+    for (let i = 1; i <= nV; i++) {
+      const sx = -W / 2 + (W * i) / (nV + 1);
+      vPos.push(sx);
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, H, 8), oldWoodMat);
+      sp.position.set(sx, 0, gz);
+      win.add(sp);
+    }
+    for (let j = 1; j <= nH; j++) {
+      const sy = -H / 2 + (H * j) / (nH + 1);
+      hPos.push(sy);
+      const rl = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, W, 8), oldWoodMat);
+      rl.rotation.z = Math.PI / 2;
+      rl.position.set(0, sy, gz);
+      win.add(rl);
+    }
+    /* turned shubbak bobbins & bosses at every crossing + mid-span beads */
+    const bossGeo = new THREE.SphereGeometry(0.021, 8, 6);
+    const bobbinGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.042, 8);
+    for (const sx of vPos) {
+      for (const sy of hPos) {
+        const b = new THREE.Mesh(bossGeo, oldWoodMat);
+        b.position.set(sx, sy, gz);
+        win.add(b);
+      }
+      for (let j = 0; j <= nH; j++) {
+        const my = -H / 2 + (H * (j + 0.5)) / (nH + 1);
+        const bob = new THREE.Mesh(bobbinGeo, oldWoodMat);
+        bob.position.set(sx, my, gz);
+        win.add(bob);
+      }
+    }
+
+    /* 4. Exterior branches & sunlit green leaves coming IN from outside (local z = -0.37 -> +0.06)
+       through the gaps of the old shubbak window grille! */
+    const extBranches = [
+      /* upper-left exterior branch reaching down and inward through the shubbak bars */
+      [[-W * 0.44, H * 0.46, -0.37], [-W * 0.30, H * 0.26, -0.24], [-W * 0.18, H * 0.08, -0.06], [-W * 0.12, -H * 0.08, 0.05]],
+      /* upper-right exterior branch reaching inward */
+      [[W * 0.42, H * 0.45, -0.36], [W * 0.26, H * 0.22, -0.22], [W * 0.14, H * 0.04, -0.05], [W * 0.08, -H * 0.10, 0.04]],
+      /* top-centre exterior vine peeking over the upper shubbak rail from outside */
+      [[-W * 0.08, H * 0.48, -0.38], [0.02, H * 0.30, -0.20], [0.06, H * 0.16, -0.04]],
+      /* side exterior sprig coming in from the lower corner */
+      [[(idx % 2 ? 1 : -1) * W * 0.46, -H * 0.12, -0.36], [(idx % 2 ? 1 : -1) * W * 0.28, -H * 0.20, -0.16], [(idx % 2 ? 1 : -1) * W * 0.16, -H * 0.26, 0.02]]
+    ];
+    extBranches.forEach((pts, bi) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      win.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, bi < 2 ? 0.013 : 0.009, 6, false), barkMat));
+      const leafN = bi < 2 ? 18 : 11;
+      for (let k = 0; k < leafN; k++) {
+        const t = (k + rnd() * 0.6) / leafN;
+        const pt = curve.getPoint(Math.min(1, t));
+        const lf = new THREE.Mesh(leafGeo, leafMats[Math.floor(rnd() * leafMats.length)]);
+        const sz = (0.068 + rnd() * 0.055) * (1.05 - t * 0.2);
+        lf.scale.set(sz, sz * (0.9 + rnd() * 0.25), sz);
+        lf.position.set(pt.x + (rnd() - 0.5) * 0.07, pt.y + (rnd() - 0.5) * 0.06, pt.z + (rnd() - 0.5) * 0.04);
+        /* orient leaves reaching inward (+z) and drooping naturally */
+        lf.rotation.set(0.65 + rnd() * 0.75, (rnd() - 0.5) * 1.8, (rnd() - 0.5) * 1.4);
+        win.add(lf);
+      }
+    });
+
+    root.add(win);
+
+    /* 5. Make the window's warm Moroccan sunlight land directly on its opposite artwork! */
+    const artTarget = new THREE.Vector3(isFront ? 0 : e.side * ROOM.wallX, e.cy, e.z);
+    const beamOrigin = isFront
+      ? new THREE.Vector3(0, CLERESTORY.frontCy - 0.1, -17.5) /* emerges beneath the carved ceiling lattice onto La Joconde */
+      : new THREE.Vector3(wx - (-e.side) * 0.06, wy - 0.06, wz);
+
+    /* Volumetric sunbeam shaft tapering onto the artwork */
+    const bVec = beamOrigin.clone().sub(artTarget); /* points UP from art to window */
+    const bLen = bVec.length();
+    const bMid = beamOrigin.clone().add(artTarget).multiplyScalar(0.5);
+    const bQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), bVec.clone().normalize());
+    const artSpan = Math.max(e.w, e.h) * 1.25;
+
+    for (const roll of [0, 1.05]) {
+      const sg = new THREE.PlaneGeometry(1, bLen, 1, 1);
+      const sp = sg.attributes.position;
+      for (let k = 0; k < sp.count; k++) {
+        const atWin = sp.getY(k) > 0;
+        sp.setX(k, sp.getX(k) * (atWin ? W * 0.92 : artSpan));
+      }
+      sg.computeVertexNormals();
+      const bm = new THREE.MeshBasicMaterial({
+        map: beamTex, transparent: true, blending: THREE.AdditiveBlending,
+        depthWrite: false, side: THREE.DoubleSide, opacity: roll === 0 ? 0.20 : 0.12
+      });
+      const shaft = new THREE.Mesh(sg, bm);
+      shaft.position.copy(bMid);
+      shaft.quaternion.copy(bQuat)
+        .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), roll));
+      shaft.renderOrder = 4;
+      root.add(shaft);
+    }
+
+    /* Dedicated SpotLight from the window direction landing squarely on the artwork */
+    /* Museum framing projector: a warm 3000 K spot hung from the ceiling coffer
+       ~1.9 m out from the wall (the classic 30-degree gallery aiming angle), its
+       cone sized to just overfill the frame, with a soft penumbra so the pool
+       melts into the wall instead of ending in a hard stage edge. */
+    const k = (e.light != null ? e.light : 1);
+    const projOrigin = isFront
+      ? new THREE.Vector3(0, ROOM.height - 0.48, e.z + 2.55)
+      : new THREE.Vector3(e.side * (ROOM.wallX - 1.65), ROOM.height - 0.48, e.z);
+    const projDist = projOrigin.distanceTo(artTarget);
+    const projHalf = Math.atan((Math.hypot(e.w, e.h) * 0.5 * 1.08) / projDist);
+    const winSpot = new THREE.SpotLight(0xfff5e6, 20.0 * k, 16, Math.min(0.88, projHalf * 1.05), 0.48, 1.2);
+    winSpot.position.copy(projOrigin);
+    winSpot.target.position.copy(artTarget);
+    root.add(winSpot, winSpot.target);
+    /* a fine fill from the opposite quarter keeps the shadow side of the
+       impasto readable without flattening the modelling */
+    const fillSpot = new THREE.SpotLight(0xffedd6, 5.0 * k, 16, Math.min(0.95, projHalf * 1.25), 0.9, 1.2);
+    fillSpot.position.set(isFront ? 1.6 : e.side * (ROOM.wallX - 3.2), ROOM.height - 0.7, e.z + (isFront ? 3.2 : 1.7));
+    fillSpot.target.position.copy(artTarget);
+    root.add(fillSpot, fillSpot.target);
+
+    /* Projected rectangular shubbak window sunlight patch resting over the artwork */
+    const patch = new THREE.Mesh(
+      new THREE.PlaneGeometry(e.w + 0.95, e.h + 0.85),
+      new THREE.MeshBasicMaterial({
+        map: landTex, transparent: true, blending: THREE.AdditiveBlending,
+        depthWrite: false, side: THREE.DoubleSide, opacity: 0.04 * k
+      })
+    );
+    if (isFront) {
+      patch.position.set(0, e.cy, e.z + 0.055);
+    } else {
+      patch.position.set(e.side * (ROOM.wallX - 0.055), e.cy, e.z);
+      patch.rotation.y = e.side < 0 ? Math.PI / 2 : -Math.PI / 2;
+    }
+    patch.renderOrder = 3;
+    root.add(patch);
+  });
+
+  return root;
+}
+
 window.Museum = {
-  ROOM, buildMaterials, makeEnvironment, buildSideWall, buildPanel, buildEndWalls,
-  buildCeiling, buildFurniture, buildFrame, buildPictureLight, FRAME_PRESETS,
+  ROOM, CLERESTORY, buildMaterials, makeEnvironment, buildSideWall, buildPanel, buildEndWalls,
+  buildCeiling, buildFurniture, buildMoroccanGalleryLamps, buildClerestoryWindows,
+  buildFrame, buildPictureLight, FRAME_PRESETS,
   buildPaintingMesh, canvasTexture, noiseCanvas, wallCanvas, panelBackCanvas,
-  marbleCanvases, ornamentReliefCanvas, panelBacks
+  zelligeCanvases, strapReliefCanvas, horseshoePts, archBandGeo, panelBacks
 };
 
 })();

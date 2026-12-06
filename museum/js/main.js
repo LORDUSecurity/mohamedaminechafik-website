@@ -25,7 +25,9 @@ const FALLBACK_KINDS = ['storm_cliffs', 'classical_ruins', 'noblewoman', 'vanita
    `desc` replaces the art-historical note as the body copy. The painting's own
    title, painter and date are not part of the card: they hang under it. */
 const CATALOGUE = [
-  { wall: 'L', slot: 10, src: 'images/friedrich_wanderer.jpg', glitch: { invert: true, hue: 0xf2ede0 }, size: { h: 1.45 }, title: 'Der Wanderer über dem Nebelmeer', artist: 'Caspar David Friedrich', year: 'c. 1818', medium: 'Oil on canvas', finish: 'gilt', frame: 'ornate',
+  { wall: 'L', slot: 10, src: 'images/friedrich_wanderer.jpg', light: 1.00, glitch: { invert: true, hue: 0xf2ede0 }, size: { h: 1.45 }, title: 'Der Wanderer über dem Nebelmeer', artist: 'Caspar David Friedrich', year: 'c. 1818', medium: 'Oil on canvas', finish: 'gilt', frame: 'ornate',
+    mod: 'Moroccan edition: hooded djellaba, carved staff & Atlas kasbah in the mist',
+    modFr: 'Édition marocaine : djellaba à capuche, bâton sculpté & kasbah de l’Atlas dans la brume',
     work: { name: 'FixProof', kind: 'project', org: '', accent: 0xf2ede0, logo: 'icons/fixproof.svg', cuts: ['bl', 'br'],
       desc: 'A command-line tool that reproduces a vulnerability on a target, then replays the same payload after the patch to prove it is fixed. Loopback-only by design, with a three-state XSS verdict caught in headless Chromium.',
       skills: [
@@ -36,7 +38,9 @@ const CATALOGUE = [
         ['Pydantic models', 'GuardResult, TestCase and AttackSurface are typed, so a verdict cannot be a loose dict'],
         ['51 pytest checks', 'six files covering guard, xss, sqli, surface_mapper, session_store and the post-patch retest']
       ] } },
-  { wall: 'R', slot: 8, src: 'images/scream.jpg', glitch: { hue: 0xff8a3d }, size: { h: 1.42 }, title: 'The Scream', artist: 'Edvard Munch', year: '1893', medium: 'Tempera and oil on canvas', finish: 'bronze', frame: 'roman',
+  { wall: 'R', slot: 8, src: 'images/scream.jpg', light: 1.05, glitch: { hue: 0xff8a3d }, size: { h: 1.42 }, title: 'The Scream', artist: 'Edvard Munch', year: '1893', medium: 'Tempera and oil on canvas', finish: 'bronze', frame: 'roman',
+    mod: 'Moroccan edition: red tarboush, striped djellaba & Rabat’s Hassan Tower',
+    modFr: 'Édition marocaine : tarbouche rouge, djellaba rayée & Tour Hassan de Rabat',
     work: { name: 'CSE-CIC-IDS2018', kind: 'project', org: '', accent: 0xff8a3d, logo: 'icons/cse-ids.svg', cuts: ['tl', 'tr'],
       desc: 'A three-stage machine-learning cascade over 6.7 million real network-flow records: a calibrated sentinel alerts, a second model names the attack vector, and a third isolates rare attacks past where SMOTE gives out.',
       skills: [
@@ -47,7 +51,9 @@ const CATALOGUE = [
         ['Feature selection', 'VarianceThreshold then mutual_info_classif, with scale_pos_weight for the imbalance'],
         ['Unsupervised filtering', 'DBSCAN, KMeans and GaussianMixture judged by silhouette, ARI and NMI']
       ] } },
-  { wall: 'L', slot: 0, src: 'images/girl_pearl.jpg', glitch: { hue: 0xffd23f }, size: { h: 1.28 }, title: 'Girl with a Pearl Earring', artist: 'Johannes Vermeer', year: 'c. 1665', medium: 'Oil on canvas', finish: 'darkGilt', frame: 'ornate',
+  { wall: 'L', slot: 0, src: 'images/girl_pearl.jpg?v=9', light: 1.16, glitch: { hue: 0xffd23f }, size: { h: 1.28 }, title: 'Girl with a Pearl Earring', artist: 'Johannes Vermeer', year: 'c. 1665', medium: 'Oil on canvas', finish: 'darkGilt', frame: 'ornate',
+    mod: 'Moroccan edition: gold sfifa caftan & Amazigh filigree pearl earring',
+    modFr: 'Édition marocaine : caftan à sfifa dorée & boucle filigranée amazighe',
     work: { name: 'Litmus', kind: 'project', org: '', accent: 0xffd23f, logo: 'icons/litmus.svg', cuts: ['tr', 'br'], flat: true,
       desc: 'A platform that flags AI-written text: an Angular front end, an offline Python engine, and a benchmark that ranks the detectors against each other over a 48-text corpus, with provider keys encrypted at rest.',
       skills: [
@@ -58,7 +64,9 @@ const CATALOGUE = [
         ['Node benchmark harness', 'benchmark/calibrate.js and band-sweep.js score detectors over a built holdout corpus'],
         ['Document extraction', 'backend/extract.py reads PDF, txt, md and docx with pypdf and a PyMuPDF fallback']
       ] } },
-  { wall: 'R', slot: 2, src: 'images/great_wave.jpg', glitch: { invert: true, hue: 0x4f8dff, neon: 0.45 }, size: { w: 1.62 }, title: 'The Great Wave off Kanagawa', artist: 'Katsushika Hokusai', year: 'c. 1831', medium: 'Woodblock print, ink and colour', finish: 'ebonized', frame: 'plain',
+  { wall: 'R', slot: 2, src: 'images/great_wave.jpg', light: 0.78, glitch: { invert: true, hue: 0x4f8dff, neon: 0.45 }, size: { w: 1.62 }, title: 'The Great Wave off Kanagawa', artist: 'Katsushika Hokusai', year: 'c. 1831', medium: 'Woodblock print, ink and colour', finish: 'ebonized', frame: 'plain',
+    mod: 'Moroccan edition: Casablanca’s Hassan II Mosque rising on the horizon',
+    modFr: 'Édition marocaine : Mosquée Hassan II de Casablanca à l’horizon',
     work: { name: 'ESI Wiki', kind: 'project', org: '', accent: 0x4f8dff, logo: 'icons/esi-wiki.svg', cuts: ['tr', 'bl'],
       desc: 'A school knowledge base of 900+ course documents — Django and React behind full-text search, with an assistant that answers from the corpus itself: the database first, the index second, a model last.',
       skills: [
@@ -69,7 +77,9 @@ const CATALOGUE = [
         ['Rarity-gated retrieval', 'document_frequency() refuses an OR match that only a common word satisfies'],
         ['Corpus extraction', '_pdf_text decrypts on an empty password, _ooxml_text unzips docx and pptx XML']
       ] } },
-  { wall: 'L', slot: 4, src: 'images/starry_night.jpg', glitch: { hue: 0x6dff13 }, size: { w: 1.42 }, title: 'De sterrennacht', artist: 'Vincent van Gogh', year: '1889', medium: 'Oil on canvas', finish: 'gilt', frame: 'ornate',
+  { wall: 'L', slot: 4, src: 'images/starry_night.jpg', light: 1.20, glitch: { hue: 0x6dff13 }, size: { w: 1.42 }, title: 'De sterrennacht', artist: 'Vincent van Gogh', year: '1889', medium: 'Oil on canvas', finish: 'gilt', frame: 'ornate',
+    mod: 'Moroccan edition: Marrakech’s Koutoubia minaret & palm beneath the starry sky',
+    modFr: 'Édition marocaine : minaret de la Koutoubia de Marrakech & palmier sous le ciel étoilé',
     work: { name: 'Cisco ISE', kind: 'stage', org: 'Data Digital Maroc', accent: 0x6dff13, logo: 'icons/cisco-ise.svg', cuts: ['tl', 'tr', 'br'],
       desc: 'A Cisco ISE mini guide written during the Data Digital Maroc internship: AAA, RADIUS and 802.1X fundamentals, the PAN / PSN / MnT personas, the wired, wireless and VPN login flows, four deployment models, and a comparative study of ClearPass, FortiNAC, Forescout and PacketFence.',
       skills: [
@@ -81,7 +91,9 @@ const CATALOGUE = [
         ['Alternative NAC study', 'ClearPass, FortiNAC, Forescout, Mist, Portnox, FreeRADIUS and PacketFence compared'],
         ['Packet Tracer topologies', 'four sites running static, RIP, EIGRP and OSPF over a ten-VLAN addressing plan']
       ] } },
-  { wall: 'R', slot: 5, src: 'images/persistence_memory.jpg', glitch: { hue: 0x5cffb0 }, size: { w: 1.44 }, title: 'La persistència de la memòria', artist: 'Salvador Dalí', year: '1931', medium: 'Oil on canvas', finish: 'ebonized', frame: 'plain',
+  { wall: 'R', slot: 5, src: 'images/persistence_memory.jpg', light: 1.06, glitch: { hue: 0x5cffb0 }, size: { w: 1.44 }, title: 'La persistència de la memòria', artist: 'Salvador Dalí', year: '1931', medium: 'Oil on canvas', finish: 'ebonized', frame: 'plain',
+    mod: 'Moroccan edition: Sahara dunes, camel caravan, silver teapot, blue tajine & zellige dials',
+    modFr: 'Édition marocaine : dunes du Sahara, caravane, théière en argent, tajine bleu & cadrans zellige',
     work: { name: 'GameVerse Academy', kind: 'project', org: '', accent: 0x5cffb0, logo: 'icons/gameverse.svg', cuts: ['tl', 'br'],
       desc: 'A secure mod-sharing platform for a gaming community: JSP and servlets over an MVC layer on embedded Tomcat, sessions regenerated at login, and XSS and SQL injection closed by global filters.',
       skills: [
@@ -94,7 +106,9 @@ const CATALOGUE = [
       ] } },
   /* the end of the axis carries the smallest canvas in the room in the largest
      frame — a destination rather than a decoration, hung low enough to meet */
-  { wall: 'F', slot: 0, src: 'images/mona_lisa.jpg', aspect: 0.681, glitch: { cx: -0.04, cy: 0.56, radius: 0.78, invert: true, hue: 0xff0000 }, size: { h: 1.9 }, cy: 2.0, title: 'La Joconde', artist: 'Leonardo da Vinci', year: 'c. 1503–1519', medium: 'Oil on poplar panel', finish: 'gilt', frame: 'baroque', monumental: true,
+  { wall: 'F', slot: 0, src: 'images/mona_lisa.jpg?v=8', aspect: 0.681, light: 0.96, glitch: { cx: -0.04, cy: 0.56, radius: 0.78, invert: true, hue: 0xff0000 }, size: { h: 1.9 }, cy: 2.0, title: 'La Joconde', artist: 'Leonardo da Vinci', year: 'c. 1503–1519', medium: 'Oil on poplar panel', finish: 'gilt', frame: 'baroque', monumental: true,
+    mod: 'Moroccan edition: draped in a traditional white Moroccan haik',
+    modFr: 'Édition marocaine : drapée dans un haïk blanc marocain traditionnel',
     work: { name: 'raxag', kind: 'stage', org: 'Raisecom', accent: 0xff453a, logo: 'icons/raxag.svg', cuts: ['tl', 'tr', 'bl'],
       desc: 'Nine network-integration services — CLI parsers, an LLDP topology rebuild, a secret-stripping pass — compiled into one Windows exe with 629 passing checks and a bilingual guide. It grew out of a telecom-integration internship at Raisecom.',
       skills: [
@@ -133,8 +147,9 @@ let paintings = [], spots = [], sun;
    but freezes it instead of letting the shards snap. */
 const stillFrames = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let mirror = null;                     /* floor reflection pipeline, or null */
-let scrollP = 0, lastFocus = null, frames = 0, lowPerf = false;
+let scrollP = 0, lastFocus = null, frames = 0, lowPerf = false, rafId = 0;
 let slowAcc = 0, slowN = 0;
+let mirrorMoveStride = 2, mirrorIdleStride = 12;
 /* The closing beat bleaches the plaster to a plain. `codaMats` are the surfaces
    it happens to, `codaT` how far the lift has climbed through them. */
 let codaMats = [], codaT = -1;
@@ -164,7 +179,8 @@ function initRenderer() {
   /* The HUD is DOM, so it stays crisp whatever the rasteriser is capped at; this
      only ever limits the WebGL fill rate, which on a dpr-3 phone is the whole
      bill. */
-  const dprCap = window.matchMedia('(pointer: coarse)').matches ? 1.6 : 2;
+  const fullQ = /[?&]full\b/.test(window.location.search);
+  const dprCap = fullQ ? 2 : (window.matchMedia('(pointer: coarse)').matches ? 1.35 : 1.5);
   const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
   renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -192,7 +208,7 @@ function initRenderer() {
 function initScene() {
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(TONE.fog, TONE.fogDensity);
-  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.05, 140);
+  camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.15, 140);
   scene.environment = M.makeEnvironment(renderer);
 }
 
@@ -207,27 +223,41 @@ function initLights() {
   const sm = lowPerf ? 1024 : 2048;
   sun.shadow.mapSize.set(sm, sm);
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 34;
-  sun.shadow.camera.left = -9;
-  sun.shadow.camera.right = 9;
-  sun.shadow.camera.top = 10;
-  sun.shadow.camera.bottom = -32;
+  sun.shadow.camera.far = 48;
+  /* The carve is now the biggest caster in the room and it runs the full
+     16 x 54 footprint, so the old 18 x 42 box left a hard diagonal seam
+     across the floor where the screen stopped being shadowed. Widening costs
+     about a centimetre per texel — still far finer than a star. */
+  sun.shadow.camera.left = -10;
+  sun.shadow.camera.right = 10;
+  sun.shadow.camera.top = 30;
+  sun.shadow.camera.bottom = -30;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 3;
   scene.add(sun, sun.target);
 
+  /* The carved ceiling faces down, so the sun never touches it and the
+     hemisphere offers it only the ground colour — a floor-dark lid over a
+     white room. This stands in for the bounce off the plaster floor: it
+     points up, so it reaches downward normals and nothing the visitor looks
+     at directly. */
+  const bounce = new THREE.DirectionalLight(TONE.bounce, 1.05);
+  bounce.position.set(0, -12, -8);
+  bounce.target.position.set(0, 12, -8);
+  scene.add(bounce, bounce.target);
+
   /* two picture lights that travel with the visitor and wash the focused wall.
      Wide and edgeless on purpose: a tight cone reads as a stage spot, not as a
      gallery fixture. */
   for (const sgn of [-1, 1]) {
-    const sp = new THREE.SpotLight(TONE.spot, 0, 10.5, 0.86, 1, 1.2);
+    const sp = new THREE.SpotLight(0xfff6ea, 0, 12, 0.72, 0.72, 1.2);
     sp.position.set(sgn * (ROOM.halfW - 1.35), 3.7, -8);
     scene.add(sp, sp.target);
     spots.push({ light: sp, side: sgn, weight: 0.2 });
   }
 
-  const fill = new THREE.PointLight(TONE.fill, 14, 24, 2);
+  const fill = new THREE.PointLight(0xfff1dc, 8.5, 24, 2);
   fill.position.set(0, 2.8, ROOM.zBack + 4.5);
   scene.add(fill);
 }
@@ -235,9 +265,12 @@ function initLights() {
 /* -------------------------------------------------------------- assembly */
 
 function buildRoom(mats) {
-  scene.add(M.buildSideWall(mats.wallMat, mats.trimMat, -1));
-  scene.add(M.buildSideWall(mats.wallMat, mats.trimMat, 1));
-  scene.add(M.buildEndWalls(mats.wallMat, mats.trimMat));
+  const leftWinZs = CATALOGUE.filter(e => e.wall === 'R').map(e => ROOM.panelZs[e.slot]);
+  const rightWinZs = CATALOGUE.filter(e => e.wall === 'L').map(e => ROOM.panelZs[e.slot]);
+  const hasFrontWin = CATALOGUE.some(e => e.wall === 'F');
+  scene.add(M.buildSideWall(mats.wallMat, mats.trimMat, -1, leftWinZs));
+  scene.add(M.buildSideWall(mats.wallMat, mats.trimMat, 1, rightWinZs));
+  scene.add(M.buildEndWalls(mats.wallMat, mats.trimMat, hasFrontWin));
   /* The ceiling's moulding is a twin of the wall trim rather than the trim
      itself, so the coda can bleach the plane overhead without turning every
      pilaster and skirting in the room white with it. */
@@ -245,6 +278,7 @@ function buildRoom(mats) {
   const ceiling = M.buildCeiling(mats.ceilingMat, ceilTrim);
   scene.add(ceiling);
   scene.add(M.buildFurniture(mats));
+  scene.add(M.buildMoroccanGalleryLamps(mats));
   const panels = new THREE.Group();
   for (const side of [-1, 1]) {
     ROOM.panelZs.forEach((z, i) => panels.add(M.buildPanel(mats.trimMat, mats.wallMat, side, z, 100 + i * 7 + (side + 2))));
@@ -472,21 +506,21 @@ function buildOnePainting(e, mats) {
   const surf = e.img
     ? { canvas: fitCanvasToImage(e.img, px, Math.round(px / aspect)), meta: {} }
     : A.makePainting(e.kind, px, e.seed, { aspect });
-  if (e.img) toneWash(surf.canvas, 0.3);
-  A.bakePictureLight(surf.canvas, { x: 0.5, y: 0.08, radius: 1.0 });
+  if (e.img) toneWash(surf.canvas, 0.06);
+  if (!e.img) A.bakePictureLight(surf.canvas, { x: 0.5, y: 0.08, radius: 1.0 });
 
-  const aniso = renderer.capabilities.getMaxAnisotropy();
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const map = M.canvasTexture(surf.canvas, { anisotropy: aniso });
   /* the weave has to stay well above the anisotropic filter's resolution or the
      ridges beat against the pixels and throw vertical bars across the canvas */
   const height = A.buildImpastoHeight(surf.canvas, lowPerf ? 84 : 112);
-  const nmap = M.canvasTexture(A.normalFromHeight(height, 1.9), { data: true, anisotropy: aniso });
+  const nmap = M.canvasTexture(A.normalFromHeight(height, 1.4), { data: true, anisotropy: aniso });
   const rmap = M.canvasTexture(A.roughFromSurface(height, surf.canvas,
     { x: 0.5, y: 0.12, aspect: surf.canvas.width / surf.canvas.height }), { data: true, anisotropy: aniso });
 
   const paintMat = new THREE.MeshStandardMaterial({
     map, normalMap: nmap, roughnessMap: rmap, roughness: 1, metalness: 0,
-    normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 0.36
+    normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 0.26
   });
   Glitch.patch(paintMat);
   const group = new THREE.Group();
@@ -581,6 +615,9 @@ async function placePaintings(mats) {
       await nextFrame();
     }
   }
+  /* Build the high rectangular shubbak clerestory windows opposite each hung
+     artwork, sending warm Moroccan sunbeams straight onto the canvases */
+  scene.add(M.buildClerestoryWindows(paintings, mats, A.mulberry32(77)));
 }
 
 /* ----------------------------------------------------------------- post-fx */
@@ -621,8 +658,10 @@ const GradeShader = {
       /* gentle filmic S-curve; keep shadow detail, roll the highlights */
       c = mix( c, c * c * ( 3.0 - 2.0 * c ), 0.16 );
       /* the hung room is graded warm; ?skin=grade runs the same curve the other
-         way, so the plaster reads as slate under the same light rig */
-      vec3 bias = mix( vec3( 1.03, 1.008, 0.972 ), vec3( 0.935, 0.99, 1.075 ), uCool );
+         way, so the plaster reads as slate under the same light rig. The riad
+         bias is shallower: a sand wall already sits near the warm end of the
+         curve, and pushing it further turns the lime white into mustard. */
+      vec3 bias = mix( vec3( 1.018, 1.006, 0.982 ), vec3( 0.935, 0.99, 1.075 ), uCool );
       c = mix( c, c * bias, mix( 0.6, 0.78, uCool ) );
       vec3 base = mix( vec3( 1.0, 0.996, 0.988 ), vec3( 0.985, 0.995, 1.022 ), uCool );
       vec3 lift = mix( vec3( -0.035, -0.012, 0.028 ), vec3( -0.032, -0.002, 0.05 ), uCool );
@@ -644,7 +683,13 @@ function initPost() {
     type: THREE.HalfFloatType
   }));
   composer.addPass(new THREE.RenderPass(scene, camera));
-  bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(w, h), 0.26, 0.7, 0.85);
+  /* the daylight panel behind the carved ceiling is the one thing in the room
+     meant to be brighter than the exposure can carry. The threshold sits just
+     under the panel and just over the plaster, so the sun blooms and the
+     straps do not; the halo is kept tight for the same reason — a wide radius
+     spreads one cell's light into its neighbour's and the whole screen fuses
+     into a white sheet with no carving left in it. */
+  bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(w, h), 0.36, 0.40, 1.35);
   composer.addPass(bloomPass);
   /* tone map and encode before the grade and FXAA: both are only correct on
      display-referred data, and FXAA on linear HDR fringes cyan at edges */
@@ -661,11 +706,15 @@ function initPost() {
 
 function applySize() {
   const w = window.innerWidth, h = window.innerHeight;
-  const dprCap = window.matchMedia('(pointer: coarse)').matches ? 1.6 : 2;
+  const fullQ = /[?&]full\b/.test(window.location.search);
+  const dprCap = fullQ ? 2 : (window.matchMedia('(pointer: coarse)').matches ? 1.35 : 1.5);
   const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h);
-  if (composer) composer.setSize(w, h);
+  if (composer) {
+    composer.setPixelRatio(dpr);
+    composer.setSize(w, h);
+  }
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   if (mirror) {
@@ -811,8 +860,15 @@ function initScroll() {
     trigger: dom.track,
     start: 'top top',
     end: 'bottom bottom',
-    onUpdate(self) { scrollP = self.progress; }
+    onUpdate(self) {
+      scrollP = self.progress;
+      if (!rafId && !isPaused()) syncLoop();
+    }
   });
+  window.addEventListener('scroll', () => {
+    scrollP = clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight), 0, 1);
+    if (!rafId && !isPaused()) syncLoop();
+  }, { passive: true });
   const qp = new URLSearchParams(location.search).get('p');
   if (qp !== null) {
     const p = clamp(parseFloat(qp) || 0, 0, 1);
@@ -885,9 +941,22 @@ function updateCaption() {
     img.alt = w.name + ' logo';
     cap.querySelector('h1').textContent = w.name;
     cap.querySelector('p').textContent = w.desc;
-    cap.querySelector('.t').textContent =
-      'No. ' + String(paintings.indexOf(e) + 1).padStart(2, '0') +
+    const tEl = cap.querySelector('.t');
+    let isFr = false;
+    try { isFr = localStorage.getItem('lordu.lang') === 'fr'; } catch (err) {}
+    const modTxt = isFr ? (e.modFr || e.mod || '') : (e.mod || '');
+    tEl.textContent = '';
+    const line1 = document.createElement('span');
+    line1.className = 't-credit';
+    line1.textContent = 'No. ' + String(paintings.indexOf(e) + 1).padStart(2, '0') +
       ' · ' + e.title + ' · ' + e.artist + ' · ' + e.year;
+    tEl.appendChild(line1);
+    if (modTxt) {
+      const line2 = document.createElement('span');
+      line2.className = 't-mod';
+      line2.textContent = modTxt;
+      tEl.appendChild(line2);
+    }
     /* the framed output label, the dossier and the colour menu are the HUD's
        business — it reads the same entry, and works.js holds its copy */
     if (window.MuseumHud) window.MuseumHud.onFocus(e);
@@ -902,10 +971,10 @@ function updateSpots(dt) {
     const z = p ? p.z : -14;
     const want = p ? 1 : 0.16;
     s.weight += (want - s.weight) * (1 - Math.exp(-3.2 * dt));
-    s.light.position.set(s.side * (ROOM.halfW - 1.4), 3.65, z + s.side * 0.35);
-    s.light.target.position.set(s.side * ROOM.wallX, (p ? p.cy : 2.1) - 0.12, z);
+    s.light.position.set(s.side * (ROOM.halfW - 1.55), 3.85, z + s.side * 0.25);
+    s.light.target.position.set(s.side * ROOM.wallX, (p ? p.cy : 2.1) - 0.04, z);
     s.light.target.updateMatrixWorld();
-    s.light.intensity = 21 * s.weight;
+    s.light.intensity = 7.5 * s.weight * (p && p.light != null ? p.light : 1);
   }
 }
 
@@ -948,53 +1017,97 @@ function updateCoda() {
   setBleach(t);
 }
 
+let lastPct = -1, lastBar = '', lastTitleOn = null, lastEndOn = null, lastVeil = '';
+
 function updateHud() {
-  dom.prog.textContent = Math.round(scrollP * 100) + '% walked';
-  dom.bar.firstElementChild.style.width = (scrollP * 100).toFixed(1) + '%';
-  dom.title.style.opacity = scrollP < 0.012 ? 1 : 0;
-  dom.end.style.opacity = scrollP > 0.986 ? 1 : 0;
-  /* the plates fade on their own, but their buttons must not stay clickable
-     while invisible — pointer-events on a child outranks none on the parent */
-  dom.title.classList.toggle('live', scrollP < 0.012);
-  dom.end.classList.toggle('live', scrollP > 0.986);
+  const pct = Math.round(scrollP * 100);
+  if (pct !== lastPct) {
+    lastPct = pct;
+    dom.prog.textContent = pct + '% walked';
+  }
+  const bar = (scrollP * 100).toFixed(1) + '%';
+  if (bar !== lastBar) {
+    lastBar = bar;
+    dom.bar.firstElementChild.style.width = bar;
+  }
+  const titleOn = scrollP < 0.012;
+  if (titleOn !== lastTitleOn) {
+    lastTitleOn = titleOn;
+    dom.title.style.opacity = titleOn ? 1 : 0;
+    dom.title.classList.toggle('live', titleOn);
+  }
+  const endOn = scrollP > 0.986;
+  if (endOn !== lastEndOn) {
+    lastEndOn = endOn;
+    dom.end.style.opacity = endOn ? 1 : 0;
+    dom.end.classList.toggle('live', endOn);
+  }
   /* the scrim is what keeps the plate legible on a dark room; the coda lifts it
      as the same beat bleaches the plaster to white */
-  dom.veil.style.opacity = scrollP > 0.92
-    ? (scrollP - 0.92) / 0.08 * 0.5 * (1 - codaT) : 0;
+  const veil = scrollP > 0.92
+    ? ((scrollP - 0.92) / 0.08 * 0.5 * (1 - codaT)).toFixed(3) : '0';
+  if (veil !== lastVeil) {
+    lastVeil = veil;
+    dom.veil.style.opacity = veil;
+  }
 }
 
 /* ------------------------------------------------------------------ loop */
 
-function loop() {
-  requestAnimationFrame(loop);
-  const dt = Math.min(0.05, clock.getDelta());
-  rig.tick(dt, scrollP);
-  updateCoda();
-  updateSpots(dt);
-  updateCaption();
-  gradePass.material.uniforms.uTime.value = (performance.now() * 0.001) % 97;
-  /* The break re-cuts on one steady beat, all seven of them at the same
-     instant: no idle stretch and no frenzy, just a constant corruption rate. */
-  Glitch.tick(performance.now() * 0.001, stillFrames);
-  if (mirror && frames % 2 === 1) renderMirrorPass();
-  composer.render(dt);
-  /* the download control rides under the picture itself, so it is placed from
-     the lens that just drew the frame */
-  if (window.MuseumHud) window.MuseumHud.placeArtDl();
-  updateHud();
-  frames++;
+function isPaused() {
+  return document.hidden || !!(window.MuseumHud && window.MuseumHud.detailOpen);
+}
 
-  /* The reflection pass is the only cost here that scales with fill rate, so
-     it is the first thing dropped if a machine cannot hold ~30fps. */
-  if (mirror && frames > 60 && frames < 400) {
-    slowAcc += dt; slowN++;
-    if (slowN >= 60) {
-      if (slowAcc / slowN > 0.034) {
-        mirror.overlay.visible = false;
-        mirror = null;
-      }
-      slowAcc = slowN = 0;
+function syncLoop() {
+  if (isPaused()) {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
     }
+  } else if (!rafId && renderer && rig) {
+    clock.getDelta();
+    rafId = requestAnimationFrame(loop);
+  }
+}
+
+function loop() {
+  rafId = 0;
+  if (isPaused()) return;
+  try {
+    const dt = Math.min(0.05, clock.getDelta());
+    rig.tick(dt, scrollP);
+    updateCoda();
+    updateSpots(dt);
+    updateCaption();
+    gradePass.material.uniforms.uTime.value = (performance.now() * 0.001) % 97;
+    /* The break re-cuts on one steady beat, all seven of them at the same
+       instant: no idle stretch and no frenzy, just a constant corruption rate. */
+    Glitch.tick(performance.now() * 0.001, stillFrames);
+    const camMoving = Math.abs(scrollP - rig.smoothP) > 1e-4 || frames < 12;
+    if (mirror && (frames === 0 || (camMoving ? (frames % mirrorMoveStride === 1) : (frames % mirrorIdleStride === 1)))) renderMirrorPass();
+    composer.render(dt);
+    /* the download control rides under the picture itself, so it is placed from
+       the lens that just drew the frame */
+    if (window.MuseumHud) window.MuseumHud.placeArtDl();
+    updateHud();
+    frames++;
+
+    /* Preserve floor reflection permanently; only relax its refresh stride on
+       slower GPUs instead of disabling the overlay after a few seconds. */
+    if (mirror && frames > 60 && frames < 400) {
+      slowAcc += dt; slowN++;
+      if (slowN >= 60) {
+        if (slowAcc / slowN > 0.042) {
+          mirrorMoveStride = Math.min(6, mirrorMoveStride + 2);
+          mirrorIdleStride = Math.min(36, mirrorIdleStride + 12);
+        }
+        slowAcc = slowN = 0;
+      }
+    }
+  } catch (err) {
+    console.error('Museum loop error:', err);
+  } finally {
+    if (!isPaused() && !rafId) rafId = requestAnimationFrame(loop);
   }
 }
 
@@ -1020,13 +1133,29 @@ async function boot() {
   await nextFrame();
   rig = new CR.CameraRig(camera, CR.defaultKeys(), paintings, { damping: 7.5 });
   initPost();
+  initScroll();
   rig.smoothP = scrollP;
   rig.update();
-  initScroll();
+  try {
+    if (mirror) renderMirrorPass();
+    updateSpots(0.016);
+    updateCaption();
+    composer.render(0.016);
+    updateHud();
+  } catch (e) {
+    console.error('Initial museum render error:', e);
+  }
   dom.load.classList.add('gone');
   if (window.MuseumHud) window.MuseumHud.booted();
-  window.addEventListener('resize', applySize, { passive: true });
-  loop();
+  let rzTmr = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzTmr);
+    rzTmr = setTimeout(applySize, 120);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', syncLoop);
+  window.addEventListener('focus', syncLoop, { passive: true });
+  window.addEventListener('pageshow', syncLoop, { passive: true });
+  syncLoop();
 }
 
 boot().catch(err => {
@@ -1037,9 +1166,11 @@ boot().catch(err => {
 window.MuseumApp = {
   get state() { return { scrollP, rig, paintings, camera, scene, renderer, mirror }; },
   exportArtwork,
+  syncLoop,
   jumpTo(p) {
     scrollP = clamp(p, 0, 1);
     rig.smoothP = scrollP;
+    if (!rafId && !isPaused()) syncLoop();
   }
 };
 
