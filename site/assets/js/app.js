@@ -870,7 +870,10 @@ let lastScreenDblClick = 0;
 
 function toggleFieldControls() {
   showFieldControls = !showFieldControls;
-  syncFieldControlsUi();
+  /* the row changes home when it opens: the slim roll sits beside the paragraph,
+     the full deck takes the band under the card, so the page is laid out again
+     rather than patched in place */
+  render({ keepFocus: true });
   const tf = fr().toasts || {};
   toast(showFieldControls
     ? (isFr() ? tf.unlocked : 'Parameters unlocked')
@@ -1358,16 +1361,19 @@ function renderHome(state) {
     <div class="eyebrow"><i class="pulse"></i>${isFr() ? fh.eyebrow : 'Rabat, Morocco · open to internships &amp; graduate roles'}</div>
     <h1 class="hero-title"><span class="g ln" data-text="Mohamed">Mohamed</span><br><span class="g ln2" data-text="Amine Chafik">Amine <em>Chafik</em></span></h1>
     <p class="role">${isFr() ? fh.role : 'Cybersecurity engineering student · secure software developer'}</p>
+    <div class="hero-lead">
     <p class="hero-sub">${isFr() ? fh.sub : `I build the thing, then I measure it. Eleven works are catalogued here — every number on
       this page comes out of a test run, a benchmark log, a notebook or a packaged file.
       <b>Pick the package you are hiring for</b> — fullstack, AI, cloud, security, networks — press one of
       the seven below and the works narrow to its builds.
       The rest of the catalogue, and the subjects the degree claims, are on the
       <a href="#/skills">Skills page</a>.`}</p>
+    ${showFieldControls ? '' : bgKeys()}
+    </div>
     </div></div>
     ${readoutTickets(total, cats)}
     </div>
-    ${bgKeys()}
+    ${showFieldControls ? bgKeys() : ''}
     ${fieldDeck()}
   </section>
 
