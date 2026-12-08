@@ -264,7 +264,7 @@ function initLights() {
 
 /* -------------------------------------------------------------- assembly */
 
-function buildRoom(mats) {
+async function buildRoom(mats) {
   const leftWinZs = CATALOGUE.filter(e => e.wall === 'R').map(e => ROOM.panelZs[e.slot]);
   const rightWinZs = CATALOGUE.filter(e => e.wall === 'L').map(e => ROOM.panelZs[e.slot]);
   const hasFrontWin = CATALOGUE.some(e => e.wall === 'F');
@@ -279,9 +279,15 @@ function buildRoom(mats) {
   scene.add(ceiling);
   scene.add(M.buildFurniture(mats));
   scene.add(M.buildMoroccanGalleryLamps(mats));
+  await nextFrame();
   const panels = new THREE.Group();
+  let panelIdx = 0;
   for (const side of [-1, 1]) {
-    ROOM.panelZs.forEach((z, i) => panels.add(M.buildPanel(mats.trimMat, mats.wallMat, side, z, 100 + i * 7 + (side + 2))));
+    for (let i = 0; i < ROOM.panelZs.length; i++) {
+      const z = ROOM.panelZs[i];
+      panels.add(M.buildPanel(mats.trimMat, mats.wallMat, side, z, 100 + i * 7 + (side + 2)));
+      if ((++panelIdx) % 6 === 0) await nextFrame();
+    }
   }
   /* the end wall carries no recess: buildPanel is laid out on side-wall axes
      and would stand a stray slab proud of the right-hand corner */
@@ -610,10 +616,8 @@ async function placePaintings(mats) {
     scene.add(g);
     e.group = g;
     Glitch.register(g, e);
-    if (i % 3 === 2) {
-      loadStep('Hanging picture ' + (i + 1) + ' of ' + paintings.length);
-      await nextFrame();
-    }
+    loadStep('Hanging picture ' + (i + 1) + ' of ' + paintings.length);
+    await nextFrame();
   }
   /* Build the high rectangular shubbak clerestory windows opposite each hung
      artwork, sending warm Moroccan sunbeams straight onto the canvases */
@@ -1118,6 +1122,7 @@ async function boot() {
     fatal('Please serve this folder over HTTP — e.g. open a terminal in it and run:  python -m http.server 8080 — then visit http://localhost:8080');
     return;
   }
+  await nextFrame();
   if (!initRenderer()) return;
   initScene();
   loadStep('Quarrying the marble');
@@ -1126,7 +1131,7 @@ async function boot() {
   initLights();
   loadStep('Raising the galleries');
   await nextFrame();
-  buildRoom(mats);
+  await buildRoom(mats);
   buildFloor(mats);
   await placePaintings(mats);
   loadStep('Setting the lights');
